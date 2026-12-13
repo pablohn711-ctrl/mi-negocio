@@ -4,6 +4,9 @@ Para actualizar: sube TODOS los archivos de este zip a tu repositorio, reemplaza
 Este zip NO incluye firebase-config.js a proposito: tu repositorio ya tiene el tuyo, no lo toques.
 Tus datos no se pierden. Si el celular muestra la version vieja, cierra y vuelve a abrir la app.
 
+ - Factura de venta: el PDF sale con el formato de tu factura: propietario, NIT y regimen, resolucion DIAN (numero, rango, fecha y vigencia), actividades, cuadro "FACTURA DE VENTA N.º", Fecha / Vencimiento, Señor(es) y NIT, "Son: ... PESOS M/CTE", leyenda de letra de cambio y linea de firma. Funciona en carta y en ticket 80 mm.
+ - Mas -> Ajustes -> "Factura de venta (resolucion DIAN)": cambias todos esos datos, el "Siguiente numero de factura" y puedes volver a "Recibo simple". Los datos de Hollman ya vienen cargados.
+ - Al abrir una factura puedes cambiar su N.º y el Vencimiento. La app avisa si el numero queda fuera del rango autorizado o si la resolucion ya vencio.
  - Periodos: Dia, Semana, Mes, Ano, Rango (desde-hasta que tu elijas) y Todo, en Inicio, Movimientos y Reportes. Con las flechas ◀ ▶ avanzas o retrocedes en el tiempo (la semana va de lunes a domingo). El grafico de Reportes se adapta al periodo.
  - Editar ventas y gastos ya registrados: toca el movimiento -> "Editar" (productos, cantidades, cliente, descuento, fecha, monto, categoria). El stock se ajusta solo.
  - Editar o borrar pagos/abonos: en la ficha de la venta o gasto toca el pago. Asi tambien corriges los creditos.
