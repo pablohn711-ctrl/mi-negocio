@@ -4,6 +4,7 @@ Para actualizar: sube TODOS los archivos de este zip a tu repositorio, reemplaza
 Este zip NO incluye firebase-config.js a proposito: tu repositorio ya tiene el tuyo, no lo toques.
 Tus datos no se pierden. Si el celular muestra la version vieja, cierra y vuelve a abrir la app.
 
+ - Facturas: en Ajustes escribes el numero de la ultima factura emitida (721) y la app numera la siguiente (722). En la factura solo sale el celular.
  - Factura de venta: el PDF sale con el formato de tu factura: propietario, NIT y regimen, resolucion DIAN (numero, rango, fecha y vigencia), actividades, cuadro "FACTURA DE VENTA N.º", Fecha / Vencimiento, Señor(es) y NIT, "Son: ... PESOS M/CTE", leyenda de letra de cambio y linea de firma. Funciona en carta y en ticket 80 mm.
  - Mas -> Ajustes -> "Factura de venta (resolucion DIAN)": cambias todos esos datos, el "Siguiente numero de factura" y puedes volver a "Recibo simple". Los datos de Hollman ya vienen cargados.
  - Al abrir una factura puedes cambiar su N.º y el Vencimiento. La app avisa si el numero queda fuera del rango autorizado o si la resolucion ya vencio.

@@ -68,10 +68,13 @@ const HOLLMAN={name:'Hollman Publicidad',nit:'1.047.483.986-0',logo:"data:image/
 const INV_HOLLMAN={inv:'1',owner:'PABLO HOLLMAN NORIEGA',regimen:'Régimen simplificado',resNum:'18764093130202',resDate:'2025-05-14',resFrom:'651',resTo:'750',resVig:'24',
   tagline:'REVISTAS - AFICHES - PLEGABLES / VOLANTES - FORMAS COMERCIALES / Y CONTINUAS - SELLOS',
   legal:'Esta factura de venta se asimila en todos sus efectos a una letra de cambio según los artículos 774 y 776 del Código de Comercio. Vencido este término se cobrará la tasa máxima de interés permitida por la ley.',
-  address:'Getsemaní, Calle San Andrés No 30-13, Cartagena de Indias, Colombia',phone:'664 77 12 - Cel. 313 628 1904',email:'hollmanpublicidad@gmail.com'};
+  address:'Getsemaní, Calle San Andrés No 30-13, Cartagena de Indias, Colombia',phone:'313 628 1904',email:'hollmanpublicidad@gmail.com'};
 function seedBiz(){const b=S.biz||(S.biz={name:'Mi Negocio',cur:'$'});
   if(!b.seeded){if(!b.logo&&!b.nit&&(!b.name||b.name==='Mi Negocio'))Object.assign(b,HOLLMAN);b.seeded=1}
-  if(!b.invSeeded&&b.nit===HOLLMAN.nit){for(const k in INV_HOLLMAN)if(!b[k])b[k]=INV_HOLLMAN[k];b.invSeeded=1}}
+  if(!b.invSeeded&&b.nit===HOLLMAN.nit){for(const k in INV_HOLLMAN)if(!b[k])b[k]=INV_HOLLMAN[k];b.invSeeded=1}
+  if(b.numNext&&!b.numLast){b.numLast=String((Math.round(+b.numNext)||1)-1);b.numNext=''}
+  if(b.nit===HOLLMAN.nit&&!b.numSeeded){b.numLast='721';b.numSeeded=1}
+  if(b.phone==='664 77 12 - Cel. 313 628 1904')b.phone='313 628 1904'}
 seedBiz();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{persist();if(window.APP&&APP.onSave)APP.onSave()};
@@ -242,7 +245,7 @@ function vAj(){
   <div class="card"><h4 style="margin-top:0">Factura de venta (resolución DIAN)</h4>
   <label>Documento de las ventas</label><select data-b="inv"><option value="0" ${F.inv!=='1'?'selected':''}>Recibo simple</option><option value="1" ${F.inv==='1'?'selected':''}>Factura de venta (con resolución, régimen y leyenda)</option></select>
   ${F.inv==='1'?`${inp('Propietario o razón social (línea bajo el logo)','owner','text','Ej. PABLO HOLLMAN NORIEGA')}${inp('Régimen','regimen','text','Ej. Régimen simplificado')}${inp('Resolución DIAN No.','resNum')}${inp('Fecha de la resolución','resDate','date')}
-  <div class="grid"><div>${inp('Numeración desde','resFrom','number')}</div><div>${inp('Hasta','resTo','number')}</div></div>${inp('Vigencia (meses)','resVig','number')}${inp('Siguiente número de factura','numNext','number','Ej. 719')}
+  <div class="grid"><div>${inp('Numeración desde','resFrom','number')}</div><div>${inp('Hasta','resTo','number')}</div></div>${inp('Vigencia (meses)','resVig','number')}${inp('Número de la última factura emitida','numLast','number','Ej. 721')}<p class="k" style="margin:-4px 0 8px">Con lo guardado, la siguiente factura es la <b>N.º ${nextNum('sale')}</b>.</p>
   ${inp('Actividades del negocio (separa con " / ")','tagline')}<label>Leyenda al pie de la factura</label><textarea data-b="legal" rows="4">${esc(F.legal||'')}</textarea>`:'<p class="k">Elige "Factura de venta" para que el PDF salga con el formato de tu factura.</p>'}</div>
   <div class="card">${inp('Símbolo de moneda','cur')}${inp('Código de país para WhatsApp','cc','text','57')}<div class="btns"><button data-a="savebiz">Guardar</button></div></div>
   <div class="card"><div class="btns"><button class="r" data-a="wipe">Borrar todos los datos</button></div></div>`;
@@ -385,7 +388,7 @@ function nw(n){
 const words=(v,cur)=>(nw(Math.round(+v||0)).toUpperCase())+(cur==='$'?' PESOS M/CTE':'');
 const resLines=B=>{const a=[];if(B.resNum)a.push('RES. DIAN No. '+B.resNum);if(B.resFrom||B.resTo)a.push('Aut. Num. desde '+(B.resFrom||'')+' al '+(B.resTo||''));if(B.resDate)a.push('Fecha: '+B.resDate.replace(/-/g,'/'));if(B.resVig)a.push('Vigencia '+B.resVig+' meses');return a};
 const resExp=B=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(B.resDate||'')||!(+B.resVig>0))return '';const d=D0(B.resDate);d.setMonth(d.getMonth()+(+B.resVig));return dstr(d)};
-function bizLines(B,inv){const l=[];if(inv&&B.owner)l.push({s:B.owner,b:1});if(B.nit)l.push({s:'NIT: '+B.nit+(inv&&B.regimen?'  -  '+B.regimen.toUpperCase():''),b:1});if(B.address)l.push({s:B.address});const c=[];if(B.phone)c.push('Tel: '+B.phone);if(B.email)c.push(B.email);if(c.length)l.push({s:c.join('   |   ')});return l}
+function bizLines(B,inv){const l=[];if(inv&&B.owner)l.push({s:B.owner,b:1});if(B.nit)l.push({s:'NIT: '+B.nit+(inv&&B.regimen?'  -  '+B.regimen.toUpperCase():''),b:1});if(B.address)l.push({s:B.address});const c=[];if(B.phone)c.push((inv?'Cel: ':'Tel: ')+B.phone);if(B.email)c.push(B.email);if(c.length)l.push({s:c.join('   |   ')});return l}
 function drawA4(p,d,B,logo){
   const inv=!!d.inv,W=p.W,H=792,M=48,R=W-M;let y=M,lw=0,lh=0,ly;const rw=inv?200:175,nameW=R-rw-M;
   if(logo){const k=Math.min(230/logo.w,66/logo.h);lw=logo.w*k;lh=logo.h*k;p.im(M,y,lw,lh);ly=y+lh}else ly=y-6;
@@ -503,7 +506,7 @@ function drawT(p,d,B,logo){
   if(B.note){y+=6;for(const l of p.wrap(B.note,8.5,0,cw)){p.t(cx,y,l,8.5,0,'c',P_GR);y+=11}}
   return y;
 }
-const nextNum=kind=>Math.max(1+(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).reduce((a,x)=>Math.max(a,x.num||0),0),kind==='sale'&&S.biz.inv==='1'?Math.round(+S.biz.numNext)||0:0);
+const nextNum=kind=>Math.max(1+(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).reduce((a,x)=>Math.max(a,x.num||0),0),kind==='sale'&&S.biz.inv==='1'?(Math.round(+S.biz.numLast)||0)+1:0);
 function ensureNum(kind,id){const t=(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).find(x=>x.id===id);if(t&&!t.num){t.num=nextNum(kind);save()}}
 function docOf(kind,id,ov){
   const sale=kind==='sale',t=sale?S.tx.find(x=>x.id===id&&x.type==='sale'):S.est.find(x=>x.id===id);
@@ -732,7 +735,7 @@ const A={
   backtx:()=>{const id=F.id;openM(()=>txM(id))},
   delct:d=>ask('¿Borrar este contacto? Sus movimientos se conservan.',()=>{S.cts=S.cts.filter(c=>c.id!==d.id);save();render()}),
   savebiz:()=>{const b=S.biz;b.name=(F.name||'').trim()||'Mi Negocio';b.cur=(F.cur||'').trim()||'$';
-    ['nit','address','phone','email','note','owner','regimen','resNum','resDate','resFrom','resTo','resVig','numNext','tagline','legal'].forEach(k=>{if(F[k]!==undefined||b[k]!==undefined)b[k]=(F[k]||'').trim()});b.inv=F.inv==='1'?'1':'0';
+    ['nit','address','phone','email','note','owner','regimen','resNum','resDate','resFrom','resTo','resVig','numLast','tagline','legal'].forEach(k=>{if(F[k]!==undefined||b[k]!==undefined)b[k]=(F[k]||'').trim()});b.inv=F.inv==='1'?'1':'0';
     b.cc=(F.cc||'').trim();b.showName=F.showName==='1';b.fmt=F.fmt==='t80'?'t80':'a4';
     b.logo=F.logo||'';b.logoW=F.logo?(F.logoW||0):0;b.logoH=F.logo?(F.logoH||0):0;
     save();render();toast('Guardado')},
