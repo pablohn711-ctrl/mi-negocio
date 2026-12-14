@@ -132,7 +132,13 @@ const chips=(cur,key,o)=>'<div class="chips">'+o.map(x=>`<button class="chip ${c
 const inp=(l,k,t,ph)=>`<label>${l}</label><input data-b="${k}" type="${t||'text'}" ${t==='number'?'inputmode="decimal" step="any" min="0"':''} placeholder="${esc(ph||'')}" value="${esc(F[k])}">`;
 const METHODS=['Efectivo','Transferencia','Tarjeta','Otro'];
 const msel=()=>`<label>Método de pago</label><select data-b="method">${METHODS.map(x=>`<option ${F.method===x?'selected':''}>${x}</option>`).join('')}</select>`;
-const csel=(kind,label)=>`<label>${label}</label><select data-b="cid"><option value="">— Ninguno —</option>${S.cts.filter(c=>c.kind===kind).map(c=>`<option value="${c.id}" ${F.cid===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="${kind}" style="margin:0 0 10px">+ Nuevo ${kind==='c'?'cliente':'proveedor'}</button>`;
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const csel=(kind,label)=>{const sel=F.cid?S.cts.find(c=>c.id===F.cid):null,w=kind==='c'?'cliente':'proveedor';
+  const list=S.cts.filter(c=>c.kind===kind).map(c=>[c,cbal(c)]).sort((a,b)=>(b[1]>0)-(a[1]>0)||a[0].name.localeCompare(b[0].name)).map(x=>x[0]);
+  return `<label>${label}</label>`+(sel
+    ?`<div class="row" style="cursor:default"><span><b>${esc(sel.name)}</b>${sel.nit?' · '+esc(sel.nit):''}${sel.phone?'<br><small>'+esc(sel.phone)+'</small>':''}</span><button class="g" data-a="cclear" style="margin:0;padding:6px 12px">Cambiar</button></div>`
+    :`<input data-cq type="search" placeholder="Buscar por nombre, teléfono o NIT…" autocomplete="off"><div class="cqlist" style="max-height:176px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0 4px">${list.length?list.map(c=>`<div class="row cq" data-a="cpick" data-id="${c.id}" data-n="${esc(nrm(c.name+' '+(c.phone||'')+' '+(c.nit||''))+' '+String(c.phone||'').replace(/\D/g,'')+' '+String(c.nit||'').replace(/\D/g,''))}"><span>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}</span></div>`).join(''):`<div class="empty">Aún no tienes ${w}s guardados.</div>`}<div class="empty cqnone" style="display:none">Sin resultados</div></div>`)
+    +`<button class="g" data-a="ctq" data-v="${kind}" style="margin:0 0 10px">+ Nuevo ${w}</button>`};
 
 /* ---------- Modal helpers ---------- */
 function drawM(){
@@ -732,6 +738,8 @@ const A={
   selnone:()=>{if(SEL){SEL.clear();render()}},
   selDel:()=>{if(!SEL||!SEL.size)return;const n=SEL.size,ids=new Set(SEL);
     ask('¿Borrar '+n+' contacto(s)? No se puede deshacer. Tus ventas y gastos se conservan.',()=>{S.cts=S.cts.filter(c=>!ids.has(c.id));SEL=null;QS='';save();render();toast('Se borraron '+n)})},
+  cpick:d=>{F.cid=d.id;drawM()},
+  cclear:()=>{F.cid='';drawM()},
   backtx:()=>{const id=F.id;openM(()=>txM(id))},
   delct:d=>ask('¿Borrar este contacto? Sus movimientos se conservan.',()=>{S.cts=S.cts.filter(c=>c.id!==d.id);save();render()}),
   savebiz:()=>{const b=S.biz;b.name=(F.name||'').trim()||'Mi Negocio';b.cur=(F.cur||'').trim()||'$';
@@ -771,6 +779,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const el=e.target;
+  if('cq' in el.dataset){const q=nrm(el.value).trim(),box=el.parentNode.querySelector('.cqlist');let n=0;box.querySelectorAll('.cq').forEach(r=>{const qd=q.replace(/[\s.\-]/g,''),m=!q||r.dataset.n.includes(q)||(/^\d{3,}$/.test(qd)&&r.dataset.n.includes(qd));r.style.display=m?'':'none';if(m)n++});const nn=box.querySelector('.cqnone');if(nn)nn.style.display=n||!box.querySelector('.cq')?'none':'';return}
   if(el.dataset.r){const v=el.value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){if(el.dataset.r==='f')RF=v;else RT=v;render()}return}
   if(el.dataset.f){QS=el.value.toLowerCase();document.querySelectorAll('.pr').forEach(r=>{r.style.display=r.dataset.n.includes(QS)?'':'none'});return}
   if(el.dataset.b&&F){
