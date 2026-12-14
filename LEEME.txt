@@ -4,6 +4,7 @@ Para actualizar: sube TODOS los archivos de este zip a tu repositorio, reemplaza
 Este zip NO incluye firebase-config.js a proposito: tu repositorio ya tiene el tuyo, no lo toques.
 Tus datos no se pierden. Si el celular muestra la version vieja, cierra y vuelve a abrir la app.
 
+ - SIN CUENTA: en la pantalla de entrada hay "Usar sin cuenta". Esos datos quedan solo en ese aparato, en un espacio aparte (no se ven datos de ninguna cuenta y no se sincronizan). Mas -> Cuenta: "Salir del modo sin cuenta" y, si luego entras con Google, puedes agregar esos datos a tu cuenta o borrarlos.
  - PRIVACIDAD: la app ahora exige entrar con Google; sin iniciar sesion solo se ve la pantalla de entrada. Cada cuenta ve unicamente sus propios datos (las reglas de Firestore lo garantizan): si otra persona entra con otra cuenta, empieza desde cero. Cerrar sesion borra los datos de ese aparato. Ya no hay datos del negocio escritos en el codigo: todo vive en tu cuenta.
  - Contactos borrados: la app recuerda los que borras y NO los vuelve a traer al importar de nuevo (archivo o selector). Si quieres recuperarlos: Importar contactos -> "Volver a permitir los borrados". Crear uno a mano siempre funciona.
  - Al crear una venta (o un gasto) el cliente (o proveedor) se busca escribiendo nombre, telefono o NIT; sin tildes ni puntos. Los que deben salen primero.

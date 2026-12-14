@@ -61,9 +61,11 @@ button:disabled{opacity:.45}
 <div id="m"></div>
 <div id="t"></div>
 <script>
-const KEY='negocio_v2';
-let S={biz:{name:'Mi Negocio',cur:'$'},prods:[],cts:[],tx:[],est:[]};
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let GUEST=false;try{GUEST=localStorage.getItem('negocio_mode')==='guest'}catch(e){}
+let KEY=GUEST?'negocio_guest':'negocio_v2';
+const blank=()=>({biz:{name:'Mi Negocio',cur:'$'},prods:[],cts:[],tx:[],est:[]});
+const loadS=k=>{const x=blank();try{const r=localStorage.getItem(k);if(r)Object.assign(x,JSON.parse(r))}catch(e){}return x};
+let S=loadS(KEY);
 function seedBiz(){const b=S.biz||(S.biz={name:'Mi Negocio',cur:'$'});
   if(b.numNext&&!b.numLast){b.numLast=String((Math.round(+b.numNext)||1)-1);b.numNext=''}}
 seedBiz();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -198,6 +200,7 @@ const DEV=(()=>{try{return(!location.hostname||/^(localhost|127\.0\.0\.1|\[::1\]
 const hasOwner=()=>{try{return !!localStorage.getItem('negocio_uid')}catch(e){return false}};
 function gate(){
   if(DEV)return 'open';
+  if(GUEST&&!SY.user)return 'open';
   if(!SY.ready)return 'loading';
   if(!SY.cfg&&!SY.dead)return 'open';
   if(SY.user)return 'open';
@@ -206,10 +209,11 @@ function gate(){
 }
 function gateView(g){
   $('nav').innerHTML='';$('m').innerHTML='';MS=null;
+  const guestBtn='<button class="g" data-a="guest" style="margin-top:10px;width:100%">Usar sin cuenta</button>';
   const box=c=>`<div style="text-align:center;padding:72px 20px 24px"><div style="font-size:44px">🔒</div><h1 style="margin:10px 0 6px">Mi Negocio</h1>${c}</div>`;
   $('v').innerHTML=g==='loading'?box('<p class="k">Cargando…</p>')
-   :g==='offline'?box('<p>No se pudo verificar tu sesión.</p><p class="k">Conéctate a internet y vuelve a intentar.</p><button class="big" onclick="location.reload()">Reintentar</button>')
-   :box('<p class="k">Entra con tu cuenta de Google para ver tus datos.</p><button class="big" data-a="login">Entrar con Google</button>'+(SY.err?`<p class="bad" style="margin-top:10px">${esc(SY.err)}</p>`:'')+'<p class="k" style="margin-top:16px">Cada cuenta ve solo sus propios datos. Si entras con otra cuenta, empiezas desde cero.</p>');
+   :g==='offline'?box('<p>No se pudo verificar tu sesión.</p><p class="k">Conéctate a internet y vuelve a intentar, o usa la app sin cuenta.</p><button class="big" onclick="location.reload()">Reintentar</button>'+guestBtn)
+   :box('<p class="k">Entra con tu cuenta de Google para ver tus datos y sincronizarlos.</p><button class="big" data-a="login">Entrar con Google</button>'+(SY.err?`<p class="bad" style="margin-top:10px">${esc(SY.err)}</p>`:'')+guestBtn+'<p class="k" style="margin-top:16px">Cada cuenta ve solo sus propios datos. Sin cuenta empiezas desde cero y tus datos quedan solo en este aparato.</p>');
 }
 setTimeout(()=>{if(!SY.ready){SY.dead=true;SY.ready=true;render(true)}},9000);
 let DIP=null;
@@ -219,8 +223,11 @@ function syncBanner(){
   if(SY.status==='signedout')return `<div class="card" data-a="gocu" style="cursor:pointer;margin-top:10px"><b>☁️ Activa la sincronización</b><small>Entra con Google para usar tus datos en el celular y en el PC.</small></div>`;
   return '';
 }
+const guestData=()=>{try{const r=localStorage.getItem('negocio_guest');if(!r)return null;const g=JSON.parse(r);return ['prods','cts','tx','est'].some(c=>(g[c]||[]).length)?g:null}catch(e){return null}};
 function vCu(){
   let h='<h1>Cuenta y sincronización</h1>';
+  if(GUEST&&!SY.user)h+='<div class="card"><b>Estás usando la app sin cuenta</b><p class="k">Tus datos se guardan solo en este aparato y no se sincronizan. Si cambias de celular o borras los datos del navegador, se pierden.</p><button class="g" data-a="guestexit">Salir del modo sin cuenta</button></div>';
+  if(SY.user){const g=guestData();if(g)h+=`<div class="card"><b>Hay datos guardados sin cuenta en este aparato</b><p class="k">${(g.prods||[]).length} producto(s), ${(g.cts||[]).length} contacto(s), ${(g.tx||[]).length} movimiento(s). ¿Quieres agregarlos a tu cuenta?</p><div class="btns"><button data-a="guestmerge">Agregar a mi cuenta</button><button class="r" data-a="guestdel">Borrarlos</button></div></div>`}
   if(!SY.cfg)h+='<div class="card"><b>Sincronización desactivada</b><p class="k">Falta pegar tu configuración de Firebase en el archivo firebase-config.js. Mientras tanto, los datos se guardan solo en este aparato.</p></div>';
   else if(SY.status==='noload')h+='<div class="card"><b class="bad">No se pudo cargar Firebase</b><p class="k">Revisa tu conexión a internet y recarga la página. La app sigue funcionando con los datos de este aparato.</p></div>';
   else if(!SY.user)h+='<div class="card"><p>Entra con tu cuenta de Google para guardar tus datos en la nube y usarlos en el celular y en el PC.</p><button class="big" data-a="login">Entrar con Google</button>'+(SY.err?`<p class="bad">${esc(SY.err)}</p>`:'')+'</div>';
@@ -770,6 +777,12 @@ const A={
   restore:()=>{let d;try{d=JSON.parse($('rs').value);if(!d||!d.prods||!d.tx)throw 0}catch(e){toast('El respaldo no es válido');return}
     ask(SY.user?'Esto reemplaza tus datos actuales, también en la nube y en tus otros aparatos. ¿Continuar?':'Esto reemplaza todos tus datos actuales. ¿Continuar?',()=>{S=Object.assign({biz:{name:'Mi Negocio',cur:'$'},prods:[],cts:[],tx:[],est:[]},d);save();render();toast('Datos restaurados')})},
   gocu:()=>{tab='mas';more='cu';render()},
+  guest:()=>{GUEST=true;KEY='negocio_guest';try{localStorage.setItem('negocio_mode','guest')}catch(e){}S=loadS(KEY);seedBiz();persist();tab='inicio';more=null;render()},
+  guestexit:()=>ask('¿Salir del modo sin cuenta? Tus datos quedan guardados en este aparato y los verás si vuelves a entrar sin cuenta.',()=>{GUEST=false;KEY='negocio_v2';try{localStorage.removeItem('negocio_mode')}catch(e){}S=loadS(KEY);seedBiz();tab='inicio';more=null;render()}),
+  guestmerge:()=>{const g=guestData();if(!g)return;
+    for(const c of ['prods','cts','tx','est'])(g[c]||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0)).forEach(r=>{if((S[c]||(S[c]=[])).some(x=>x.id===r.id))return;if(c==='tx'&&r.type==='sale')r.num=nextNum('sale');if(c==='est')r.num=nextNum('est');S[c].push(r)});
+    try{localStorage.removeItem('negocio_guest')}catch(e){}save();render();toast('Datos agregados a tu cuenta')},
+  guestdel:()=>ask('¿Borrar los datos que guardaste sin cuenta en este aparato? No se puede deshacer.',()=>{try{localStorage.removeItem('negocio_guest')}catch(e){}render();toast('Datos sin cuenta borrados')}),
   login:()=>{if(SY.login)SY.login();else toast('La sincronización aún no está lista; espera un momento e intenta de nuevo')},
   logout:()=>ask(navigator.onLine?'¿Cerrar sesión? Se quitarán los datos de este aparato; siguen guardados en la nube.':'Estás sin conexión: los cambios que no se hayan subido se perderían. ¿Cerrar sesión igual?',()=>{if(SY.logout)SY.logout()}),
   inst:()=>{if(DIP){DIP.prompt();DIP=null;render(true)}},
@@ -812,8 +825,9 @@ document.addEventListener('input',e=>{
 let _pend=false;
 const isTyping=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 window.APP={getS:()=>S,persist,toast,onSave:null,
+  useAccount:()=>{if(!GUEST)return;GUEST=false;KEY='negocio_v2';try{localStorage.removeItem('negocio_mode')}catch(e){}S=loadS(KEY);seedBiz()},
   refresh:()=>{if(isTyping()){_pend=true;return}render(true)},
-  reset:()=>{S={biz:{name:'Mi Negocio',cur:'$'},prods:[],cts:[],tx:[],est:[]};seedBiz();persist();render(true)}};
+  reset:()=>{S=blank();seedBiz();persist();render(true)}};
 document.addEventListener('focusout',()=>{if(_pend)setTimeout(()=>{if(!isTyping()){_pend=false;render(true)}},150)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;if(tab==='mas'&&!more)render(true)});
 window.addEventListener('appinstalled',()=>{DIP=null;if(tab==='mas'&&!more)render(true)});

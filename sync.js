@@ -77,6 +77,7 @@ if (!configured) {
       ready();
       if (!user) { SY.user = null; SY.pending = false; setStatus('signedout'); return; }
       uid = user.uid;
+      APP.useAccount();                                // sale del modo sin cuenta (si estaba)
       let last = null;
       try { last = localStorage.getItem('negocio_uid'); } catch (e) {}
       if (last && last !== uid) APP.reset();           // otra cuenta en este aparato: empezar limpio
