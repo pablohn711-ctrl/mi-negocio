@@ -17,18 +17,19 @@ function label() {
 }
 SY.label = label;
 const setStatus = (s, extra) => { SY.status = s; if (extra) Object.assign(SY, extra); APP.refresh(); };
+const ready = () => { SY.ready = true; };
 window.addEventListener('online', () => APP.refresh());
 window.addEventListener('offline', () => APP.refresh());
 
 if (!configured) {
-  setStatus('local');
+  ready(); setStatus('local');
 } else {
   (async () => {
     let A, Au, Fs;
     try {
       [A, Au, Fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
     } catch (e) {
-      setStatus('noload');
+      ready(); setStatus('noload');
       return;
     }
     const app = A.initializeApp(cfg);
@@ -73,6 +74,7 @@ if (!configured) {
 
     Au.onAuthStateChanged(auth, user => {
       stop();
+      ready();
       if (!user) { SY.user = null; SY.pending = false; setStatus('signedout'); return; }
       uid = user.uid;
       let last = null;
