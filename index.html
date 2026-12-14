@@ -577,19 +577,26 @@ function impM(){
   <h4 style="margin:14px 0 2px">Otra opción: archivo de contactos</h4>
   <input type="file" accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv" data-cfile="1">
   <p class="k">Archivo .vcf o .csv. En contacts.google.com: Exportar → "vCard" o "CSV de Google".</p>
+  ${ignGet().size?`<p class="k">Los contactos que borras no se vuelven a importar. <a href="#" data-a="ignclear">Volver a permitir los borrados</a></p>`:''}
   <div class="btns"><button class="g" data-a="close">Cerrar</button></div>`;
 }
+const ckeys=c=>{const k=[],ph=waNum(c.phone||''),nm=nrm(c.name||'').trim();if(ph)k.push(c.kind+'|p:'+ph);if(nm)k.push(c.kind+'|n:'+nm);return k};
+const ignGet=()=>{try{return new Set(JSON.parse(S.biz.ign||'[]'))}catch(e){return new Set()}};
+const ignSave=t=>{S.biz.ign=JSON.stringify([...t])};
+const ignAdd=l=>{const t=ignGet();l.forEach(c=>ckeys(c).forEach(k=>t.add(k)));ignSave(t)};
+const ignDel=c=>{const t=ignGet();ckeys(c).forEach(k=>t.delete(k));ignSave(t)};
 function addCts(list){
-  let n=0,sk=0;
+  let n=0,sk=0,ig=0;const bl=ignGet();
   for(const c of list){
     const tel=String(c.tel||'').replace(/[^\d+]/g,'');let name=String(c.name||'').trim();
     if(!name)name=tel;if(!name)continue;
     const dup=S.cts.some(x=>x.kind===CK&&(x.name.toLowerCase()===name.toLowerCase()||(tel&&x.phone&&waNum(x.phone)===waNum(tel))));
     if(dup){sk++;continue}
+    if(ckeys({kind:CK,name,phone:tel}).some(k=>bl.has(k))){ig++;continue}
     S.cts.push({id:uid(),name,phone:tel,nit:'',kind:CK});n++;
   }
   if(n){save();closeM();render()}
-  toast(n?n+' contacto(s) importado(s)'+(sk?' · '+sk+' ya existían':''):(list.length?'Esos contactos ya estaban guardados':'No se encontraron contactos en el archivo'));
+  toast(n?n+' contacto(s) importado(s)'+(sk?' · '+sk+' ya existían':'')+(ig?' · '+ig+' omitidos (los borraste antes)':''):(ig?ig+' omitidos: los habías borrado antes':list.length?'Esos contactos ya estaban guardados':'No se encontraron contactos en el archivo'));
 }
 function parseVcf(t){
   t=t.replace(/\r/g,'').replace(/\n[ \t]/g,'');const out=[];
@@ -719,6 +726,7 @@ const A={
   savect:()=>{const n=(F.name||'').trim();if(!n){toast('Escribe el nombre');return}
     const o={id:F.id||uid(),name:n,phone:(F.phone||'').trim(),nit:(F.nit||'').trim(),kind:F.kind};
     if(F.id)S.cts[S.cts.findIndex(c=>c.id===F.id)]=o;else S.cts.push(o);
+    ignDel(o);
     save();
     if(RET){F=RET.F;if('ccid' in F){F.ccid=o.id;F.cname=o.name;F.cnit=o.nit||''}else F.cid=o.id;MS=RET.MS;RET=null;render();toast((o.kind==='c'?'Cliente':'Proveedor')+' agregado');return}
     closeM();render()},
@@ -737,11 +745,12 @@ const A={
   selall:()=>{if(!SEL)return;S.cts.filter(c=>c.kind===CK&&(!QS||(c.name+' '+(c.phone||'')+' '+(c.nit||'')).toLowerCase().includes(QS))).forEach(c=>SEL.add(c.id));render()},
   selnone:()=>{if(SEL){SEL.clear();render()}},
   selDel:()=>{if(!SEL||!SEL.size)return;const n=SEL.size,ids=new Set(SEL);
-    ask('¿Borrar '+n+' contacto(s)? No se puede deshacer. Tus ventas y gastos se conservan.',()=>{S.cts=S.cts.filter(c=>!ids.has(c.id));SEL=null;QS='';save();render();toast('Se borraron '+n)})},
+    ask('¿Borrar '+n+' contacto(s)? No se puede deshacer. Tus ventas y gastos se conservan.',()=>{ignAdd(S.cts.filter(c=>ids.has(c.id)));S.cts=S.cts.filter(c=>!ids.has(c.id));SEL=null;QS='';save();render();toast('Se borraron '+n)})},
   cpick:d=>{F.cid=d.id;drawM()},
   cclear:()=>{F.cid='';drawM()},
   backtx:()=>{const id=F.id;openM(()=>txM(id))},
-  delct:d=>ask('¿Borrar este contacto? Sus movimientos se conservan.',()=>{S.cts=S.cts.filter(c=>c.id!==d.id);save();render()}),
+  ignclear:()=>{ask('¿Volver a permitir que se importen los contactos que borraste antes?',()=>{ignSave(new Set());save();render();toast('Listo: se podrán importar de nuevo')})},
+  delct:d=>ask('¿Borrar este contacto? Sus movimientos se conservan.',()=>{ignAdd(S.cts.filter(c=>c.id===d.id));S.cts=S.cts.filter(c=>c.id!==d.id);save();render()}),
   savebiz:()=>{const b=S.biz;b.name=(F.name||'').trim()||'Mi Negocio';b.cur=(F.cur||'').trim()||'$';
     ['nit','address','phone','email','note','owner','regimen','resNum','resDate','resFrom','resTo','resVig','numLast','tagline','legal'].forEach(k=>{if(F[k]!==undefined||b[k]!==undefined)b[k]=(F[k]||'').trim()});b.inv=F.inv==='1'?'1':'0';
     b.cc=(F.cc||'').trim();b.showName=F.showName==='1';b.fmt=F.fmt==='t80'?'t80':'a4';
