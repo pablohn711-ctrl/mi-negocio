@@ -268,7 +268,7 @@ function vAj(){
   <div class="card"><h4 style="margin-top:0">Factura de venta (resolución DIAN)</h4>
   <label>Documento de las ventas</label><select data-b="inv"><option value="0" ${F.inv!=='1'?'selected':''}>Recibo simple</option><option value="1" ${F.inv==='1'?'selected':''}>Factura de venta (con resolución, régimen y leyenda)</option></select>
   ${F.inv==='1'?`${inp('Propietario o razón social (línea bajo el logo)','owner','text','Ej. Nombre del propietario')}${inp('Régimen','regimen','text','Ej. Régimen simplificado')}${inp('Resolución DIAN No.','resNum')}${inp('Fecha de la resolución','resDate','date')}
-  <div class="grid"><div>${inp('Numeración desde','resFrom','number')}</div><div>${inp('Hasta','resTo','number')}</div></div>${inp('Vigencia (meses)','resVig','number')}${inp('Número de la última factura emitida','numLast','number','Ej. 721')}<p class="k" style="margin:-4px 0 8px">Con lo guardado, la siguiente factura es la <b>N.º ${nextNum('sale')}</b>.</p>
+  <div class="grid"><div>${inp('Numeración desde','resFrom','number')}</div><div>${inp('Hasta','resTo','number')}</div></div>${inp('Vigencia (meses)','resVig','number')}${inp('Número de la última factura emitida','numLast','number','Ej. 721')}<p class="k" style="margin:-4px 0 8px">Con lo guardado, la siguiente factura es la <b>N.º ${nextInv()}</b>.</p>
   ${inp('Actividades del negocio (separa con " / ")','tagline')}<label>Leyenda al pie de la factura</label><textarea data-b="legal" rows="4">${esc(F.legal||'')}</textarea>`:'<p class="k">Elige "Factura de venta" para que el PDF salga con el formato de tu factura.</p>'}</div>
   <div class="card">${inp('Símbolo de moneda','cur')}${inp('Código de país para WhatsApp','cc','text','57')}<div class="btns"><button data-a="savebiz">Guardar</button></div></div>
   <div class="card"><div class="btns"><button class="r" data-a="wipe">Borrar todos los datos</button></div></div>`;
@@ -529,12 +529,14 @@ function drawT(p,d,B,logo){
   if(B.note){y+=6;for(const l of p.wrap(B.note,8.5,0,cw)){p.t(cx,y,l,8.5,0,'c',P_GR);y+=11}}
   return y;
 }
-const nextNum=kind=>Math.max(1+(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).reduce((a,x)=>Math.max(a,x.num||0),0),kind==='sale'&&S.biz.inv==='1'?(Math.round(+S.biz.numLast)||0)+1:0);
+const nextNum=kind=>1+(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).reduce((a,x)=>Math.max(a,x.num||0),0);
+const lastInv=()=>Math.max(Math.round(+S.biz.numLast)||0,S.tx.reduce((a,x)=>Math.max(a,x.type==='sale'&&x.fnum||0),0));
+const nextInv=()=>lastInv()+1;
 function ensureNum(kind,id){const t=(kind==='sale'?S.tx.filter(x=>x.type==='sale'):S.est).find(x=>x.id===id);if(t&&!t.num){t.num=nextNum(kind);save()}}
 function docOf(kind,id,ov){
   const sale=kind==='sale',t=sale?S.tx.find(x=>x.id===id&&x.type==='sale'):S.est.find(x=>x.id===id);
   if(!t)return null;
-  const o=ov||t.ov||{},c=('cid' in o)?cl(o.cid):cl(t.cid),B=S.biz,inv=sale&&B.inv==='1',num=(o.num>0)?o.num:t.num,due=('due' in o)?(o.due||''):(t.due||'');
+  const o=ov||t.ov||{},c=('cid' in o)?cl(o.cid):cl(t.cid),B=S.biz,inv=sale&&B.inv==='1',num=(o.num>0)?o.num:(inv?(t.fnum||nextInv()):t.num),due=('due' in o)?(o.due||''):(t.due||'');
   const warn=[];if(inv){const fr=+B.resFrom,to=+B.resTo;if(to&&num>to)warn.push('El N.º '+num+' supera el rango autorizado ('+(fr||'')+' al '+to+').');else if(fr&&num<fr)warn.push('El N.º '+num+' está por debajo del rango autorizado ('+fr+' al '+(to||'')+').');const ex=resExp(B);if(ex&&today()>ex)warn.push('La resolución venció el '+fdl(ex)+'.')}
   let client=null;
   if(c||o.cname||o.cnit){client={name:o.cname||(c&&c.name)||'',nit:('cnit' in o)?(o.cnit||''):((c&&c.nit)||''),phone:(c&&c.phone)||''};if(!client.name&&!client.nit)client=null}
@@ -549,14 +551,14 @@ const pdfName=d=>(d.kind==='est'?'Cotizacion':d.inv?'Factura':'Recibo')+'-'+d.nu
 const docFind=(kind,id)=>kind==='sale'?S.tx.find(x=>x.id===id&&x.type==='sale'):S.est.find(x=>x.id===id);
 function docF(kind,id){
   const t=docFind(kind,id)||{},o=t.ov||{},B=S.biz,ccid=('cid' in o)?(o.cid||''):(t.cid||''),c=cl(ccid)||{};
-  return {kind,id,fmt:B.fmt||'a4',iname:o.name||B.name||'',init:('nit' in o)?(o.nit||''):(B.nit||''),ccid,cname:o.cname||c.name||'',cnit:('cnit' in o)?(o.cnit||''):(c.nit||''),num:String(t.num||''),due:t.due||''};
+  return {kind,id,fmt:B.fmt||'a4',iname:o.name||B.name||'',init:('nit' in o)?(o.nit||''):(B.nit||''),ccid,cname:o.cname||c.name||'',cnit:('cnit' in o)?(o.cnit||''):(c.nit||''),num:String(kind==='sale'&&B.inv==='1'?(t.fnum||nextInv()):(t.num||'')),due:t.due||''};
 }
 const ovFromF=()=>({name:(F.iname||'').trim(),nit:(F.init||'').trim(),cid:F.ccid||'',cname:(F.cname||'').trim(),cnit:(F.cnit||'').trim(),num:Math.round(+F.num)||0,due:(F.due||'').trim()});
 function ovStore(){
   const t=docFind(F.kind,F.id);if(!t)return;
   if(F.kind==='sale'){
-    const n=Math.round(+F.num)||0;
-    if(n>0&&n!==t.num){if(S.tx.some(x=>x.type==='sale'&&x.id!==t.id&&x.num===n)){toast('Ese número ya lo tiene otra venta');F.num=String(t.num)}else{t.num=n;save()}}
+    if(S.biz.inv==='1'){const n=Math.round(+F.num)||0;
+      if(n>0&&n!==t.fnum){if(S.tx.some(x=>x.type==='sale'&&x.id!==t.id&&x.fnum===n)){toast('Ese número de factura ya lo usó otra venta');F.num=String(t.fnum||nextInv())}else{t.fnum=n;if(n>(Math.round(+S.biz.numLast)||0))S.biz.numLast=String(n);save()}}}
     const dv=/^\d{4}-\d{2}-\d{2}$/.test(F.due||'')?F.due:'';
     if(dv!==(t.due||'')){if(dv)t.due=dv;else delete t.due;save()}
   }
@@ -574,7 +576,7 @@ function docM(){
   if(!d)return '<p>No se encontró el documento.</p><div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
   const est=F.kind==='est';
   return `<h3>${esc(d.title)} N.º ${d.num}</h3><p class="k">${fdl(d.date)} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
-  <h4 style="margin:10px 0 2px">Datos que saldrán en el documento</h4><p class="k" style="margin:0 0 6px">Puedes cambiarlos solo para este recibo antes de descargarlo.</p>${inp('Nombre del negocio','iname')}${inp('NIT del negocio','init')}<label>Elegir cliente guardado (${S.cts.length} contactos)</label><select data-b="ccid"><option value="">— Sin cliente / escribir a mano —</option>${S.cts.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='c'?-1:1)||a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${F.ccid===c.id?'selected':''}>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}${c.kind==='p'?' (proveedor)':''}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="c" style="margin-top:6px">+ Nuevo cliente</button>${inp('Nombre del cliente','cname')}${inp('NIT del cliente','cnit')}${d.inv?`${inp('N.º de factura','num','number')}${inp('Vencimiento (opcional)','due','date')}${d.warn.map(w=>`<p class="k" style="color:#b45309">⚠ ${esc(w)}</p>`).join('')}`:''}
+  <h4 style="margin:10px 0 2px">Datos que saldrán en el documento</h4><p class="k" style="margin:0 0 6px">Puedes cambiarlos solo para este recibo antes de descargarlo.</p>${inp('Nombre del negocio','iname')}${inp('NIT del negocio','init')}<label>Elegir cliente guardado (${S.cts.length} contactos)</label><select data-b="ccid"><option value="">— Sin cliente / escribir a mano —</option>${S.cts.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='c'?-1:1)||a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${F.ccid===c.id?'selected':''}>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}${c.kind==='p'?' (proveedor)':''}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="c" style="margin-top:6px">+ Nuevo cliente</button>${inp('Nombre del cliente','cname')}${inp('NIT del cliente','cnit')}${d.inv?`<p class="k" style="margin:8px 0 2px">Última factura emitida: <b>N.º ${lastInv()||'—'}</b>${docFind(F.kind,F.id).fnum?'':' · esta se numera al descargar o compartir el PDF'}</p>${inp('N.º de factura','num','number')}${inp('Vencimiento (opcional)','due','date')}${d.warn.map(w=>`<p class="k" style="color:#b45309">⚠ ${esc(w)}</p>`).join('')}`:''}
   <label>Formato del PDF</label><select data-b="fmt"><option value="a4" ${F.fmt!=='t80'?'selected':''}>Carta (hoja completa)</option><option value="t80" ${F.fmt==='t80'?'selected':''}>Ticket 80 mm</option></select>
   <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
   ${est?`<div class="btns"><button class="g" data-a="est2sale" data-id="${F.id}">Convertir en venta</button><button class="r" data-a="delest" data-id="${F.id}">Borrar</button></div>`:''}
@@ -780,7 +782,7 @@ const A={
   guest:()=>{GUEST=true;KEY='negocio_guest';try{localStorage.setItem('negocio_mode','guest')}catch(e){}S=loadS(KEY);seedBiz();persist();tab='inicio';more=null;render()},
   guestexit:()=>ask('¿Salir del modo sin cuenta? Tus datos quedan guardados en este aparato y los verás si vuelves a entrar sin cuenta.',()=>{GUEST=false;KEY='negocio_v2';try{localStorage.removeItem('negocio_mode')}catch(e){}S=loadS(KEY);seedBiz();tab='inicio';more=null;render()}),
   guestmerge:()=>{const g=guestData();if(!g)return;
-    for(const c of ['prods','cts','tx','est'])(g[c]||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0)).forEach(r=>{if((S[c]||(S[c]=[])).some(x=>x.id===r.id))return;if(c==='tx'&&r.type==='sale')r.num=nextNum('sale');if(c==='est')r.num=nextNum('est');S[c].push(r)});
+    for(const c of ['prods','cts','tx','est'])(g[c]||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0)).forEach(r=>{if((S[c]||(S[c]=[])).some(x=>x.id===r.id))return;if(c==='tx'&&r.type==='sale'){r.num=nextNum('sale');delete r.fnum}if(c==='est')r.num=nextNum('est');S[c].push(r)});
     try{localStorage.removeItem('negocio_guest')}catch(e){}save();render();toast('Datos agregados a tu cuenta')},
   guestdel:()=>ask('¿Borrar los datos que guardaste sin cuenta en este aparato? No se puede deshacer.',()=>{try{localStorage.removeItem('negocio_guest')}catch(e){}render();toast('Datos sin cuenta borrados')}),
   login:()=>{if(SY.login)SY.login();else toast('La sincronización aún no está lista; espera un momento e intenta de nuevo')},

@@ -99,3 +99,5 @@ NOTAS
  - "Borrar todos los datos" y "Restaurar respaldo" tambien afectan la nube y tus otros aparatos.
  - Si algun dia cambias la direccion del sitio, agrega el nuevo dominio en Dominios autorizados.
  - Los limites gratuitos de Firebase pueden cambiar; revisalos en su pagina de precios.
+
+v16: el N.º de factura solo se asigna al descargar/compartir el PDF (vender ya no lo consume). El PDF muestra la ultima factura emitida y permite cambiar el numero antes de generarla.
