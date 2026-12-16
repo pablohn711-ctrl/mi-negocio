@@ -320,7 +320,7 @@ function txM(id){
 }
 function payM(){
   const t=S.tx.find(x=>x.id===F.id);if(!t)return '';
-  const ed=F.pi!=null;return `<h3>${ed?'Editar pago':t.type==='sale'?'Registrar cobro':'Registrar pago'}</h3>${ed?'':`<p class="k">Saldo pendiente: ${m(bal(t))}</p>`}${inp('Monto','amt','number')}${inp('Fecha','date','date')}${msel()}<div class="btns"><button data-a="savepay">Guardar</button>${ed?'<button class="r" data-a="delpay">Borrar pago</button>':''}<button class="g" data-a="${ed?'backtx':'close'}">Cancelar</button></div>`;
+  const ed=F.pi!=null;return `<h3>${ed?'Editar pago':t.type==='sale'?'Registrar cobro':'Registrar pago'}</h3>${ed?'':`<p class="k">Saldo pendiente: ${m(bal(t))}</p>`}${inp('Monto recibido','amt','number')}${!ed&&t.type==='sale'?inp('Descuento en este cobro (opcional)','dsc','number','0')+'<p class="k" style="margin:-4px 0 8px">Lo que perdonas del saldo: baja lo que te deben sin entrar como dinero recibido.</p>':''}${inp('Fecha','date','date')}${msel()}<div class="btns"><button data-a="savepay">Guardar</button>${ed?'<button class="r" data-a="delpay">Borrar pago</button>':''}<button class="g" data-a="${ed?'backtx':'close'}">Cancelar</button></div>`;
 }
 function prodM(){return `<h3>${F.id?'Editar':'Nuevo'} producto</h3>${inp('Nombre','name')}<div class="grid"><div>${inp('Precio de venta','price','number')}</div><div>${inp('Costo','cost','number')}</div><div>${inp('Stock','stock','number')}</div><div>${inp('Avisar si baja de','min','number')}</div></div>${inp('Categoría (opcional)','cat')}<div class="btns"><button data-a="saveprod">Guardar</button>${F.id?'<button class="r" data-a="delprod">Borrar</button>':''}<button class="g" data-a="close">Cancelar</button></div>`}
 function ctM(){return `<h3>${F.id?'Editar':'Nuevo'} ${F.kind==='c'?'cliente':'proveedor'}</h3>${inp('Nombre','name')}${inp('NIT o cédula (opcional)','nit')}${inp('Teléfono','phone','tel','300 123 4567')}<div class="btns"><button data-a="savect">Guardar</button><button class="g" data-a="${F.ret?'ctback':'close'}">Cancelar</button></div>`}
@@ -732,9 +732,11 @@ const A={
     if(F.pi!=null){const p=t.pays[F.pi],a=+F.amt;if(!p)return;if(!(a>0)){toast('Escribe un monto válido');return}
       if(sum(t.pays,x=>x.amt)-p.amt+a>t.total+0.005){toast('Los pagos no pueden superar el total ('+m(t.total)+')');return}
       p.amt=a;p.date=vd(F.date);p.method=F.method;t.paid=Math.round(sum(t.pays,x=>x.amt)*100)/100;save();render();openM(()=>txM(t.id));toast('Pago actualizado');return}
-    const a=Math.min(bal(t),+F.amt||0);
-    if(!(a>0)){toast('Escribe un monto válido');return}
-    t.paid+=a;t.pays=t.pays||[];t.pays.push({date:vd(F.date),amt:a,method:F.method});save();closeM();render();toast('Registrado');
+    const dsc=t.type==='sale'?Math.min(Math.max(+F.dsc||0,0),bal(t)):0,a=Math.min(bal(t)-dsc,+F.amt||0);
+    if(!(a>0)&&!(dsc>0)){toast('Escribe un monto válido');return}
+    if(dsc>0){t.disc=Math.round(((t.disc||0)+dsc)*100)/100;t.total=Math.round((t.total-dsc)*100)/100;(t.dlog=t.dlog||[]).push({date:vd(F.date),amt:dsc})}
+    if(a>0){t.paid+=a;t.pays=t.pays||[];t.pays.push({date:vd(F.date),amt:a,method:F.method})}
+    t.paid=Math.round((t.paid||0)*100)/100;save();closeM();render();toast(dsc>0?'Registrado con descuento de '+m(dsc):'Registrado');
   },
   deltx:d=>ask('¿Borrar este registro?',()=>{const t=S.tx.find(x=>x.id===d.id);if(t&&t.type==='sale')t.items.forEach(i=>{const p=prod(i.pid);if(p)p.stock+=i.qty});S.tx=S.tx.filter(x=>x.id!==d.id);save();render();toast('Borrado')}),
   prod:d=>{const p=d.id&&prod(d.id);F=p?Object.assign({},p):{name:'',price:'',cost:'',stock:'',min:3,cat:''};openM(prodM)},
