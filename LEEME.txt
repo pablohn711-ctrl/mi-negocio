@@ -103,3 +103,5 @@ NOTAS
 v16: el N.º de factura solo se asigna al descargar/compartir el PDF (vender ya no lo consume). El PDF muestra la ultima factura emitida y permite cambiar el numero antes de generarla.
 
 v17: en Movimientos, los cobros de ventas anteriores aparecen en el dia en que entra el dinero (nuevo filtro Cobros).
+
+v18: los cobros en Movimientos abren el editor del pago; en la ficha del cliente, tocar una cuenta por cobrar abre el detalle (editar/borrar) y hay boton Cobrar aparte.

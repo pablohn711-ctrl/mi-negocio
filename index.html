@@ -172,7 +172,7 @@ function vInicio(){
 }
 function rowPay(e){
   const t=e.t,p=e.p,c=cl(t.cid),sale=t.type==='sale',title=sale?(t.items[0].name+(t.items.length>1?' +'+(t.items.length-1):'')):(t.note||'Gasto');
-  return `<div class="row" data-a="tx" data-id="${t.id}"><span>${sale?'Cobro':'Pago'} · ${esc(title)}<small>${fd(p.date)}${c?' · '+esc(c.name):''} · ${sale?'venta':'gasto'} del ${fd(t.date)}${p.method?' · '+esc(p.method):''}</small></span><b class="${sale?'ok':'bad'}">${sale?'+':'−'}${m(p.amt)}</b></div>`;
+  return `<div class="row" data-a="epay" data-id="${t.id}" data-i="${paysOf(t).indexOf(p)}"><span>${sale?'Cobro':'Pago'} · ${esc(title)}<small>${fd(p.date)}${c?' · '+esc(c.name):''} · ${sale?'venta':'gasto'} del ${fd(t.date)}${p.method?' · '+esc(p.method):''}</small></span><b class="${sale?'ok':'bad'}">${sale?'+':'−'}${m(p.amt)}</b></div>`;
 }
 function vMovs(){
   const l=S.tx.map((t,i)=>[t,i]).filter(x=>(MF==='all'||MF==='cob'||x[0].type===MF)&&inPer(x[0].date)&&MF!=='cob').map(x=>({k:'t',d:x[0].date,i:x[1],t:x[0]}));
@@ -329,7 +329,7 @@ function ctdM(id){
   const ty=c.kind==='c'?'sale':'expense',open=S.tx.filter(t=>t.cid===id&&t.type===ty&&bal(t)>0),d=sum(open,bal);
   const rem=c.phone&&c.kind==='c'&&d>0?`<a class="btn g" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent('Hola '+c.name+', te recuerdo tu saldo pendiente de '+m(d)+'. Gracias.')}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`:'';
   return `<h3>${esc(c.name)}</h3><p class="k">${esc(c.phone||'Sin teléfono')}${c.nit?' · NIT '+esc(c.nit):''}</p><div class="row" style="cursor:default"><span>${c.kind==='c'?'Te debe':'Le debes'}</span><b class="warn">${m(d)}</b></div>`+
-  open.map(t=>`<div class="row" data-a="pay" data-id="${t.id}"><span>${fd(t.date)}<small>${esc(t.type==='sale'?t.items[0].name:t.note)}</small></span><b>${m(bal(t))} ›</b></div>`).join('')+
+  (open.length?'<p class="k" style="margin:6px 0 2px">Toca una cuenta para ver, editar o borrar; "Cobrar" registra un abono.</p>':'')+open.map(t=>`<div class="row" data-a="tx" data-id="${t.id}"><span>${fd(t.date)}<small>${esc(t.type==='sale'?t.items[0].name:t.note)} ✎</small></span><b>${m(bal(t))}</b><button data-a="pay" data-id="${t.id}" style="margin-left:8px;padding:6px 10px">${c.kind==='c'?'Cobrar':'Pagar'}</button></div>`).join('')+
   `<div class="btns">${c.kind==='c'?`<button data-a="newsale" data-cid="${c.id}">Vender</button>`:''}${rem}<button class="g" data-a="ct" data-id="${c.id}">Editar</button><button class="r" data-a="delct" data-id="${c.id}">Borrar</button><button class="g" data-a="close">Cerrar</button></div>`;
 }
 
