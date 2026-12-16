@@ -170,10 +170,16 @@ function vInicio(){
   ${low.length?`<div class="card" data-a="tab" data-v="prods"><b class="bad">${low.length} producto(s) con stock bajo</b><small>${esc(low.slice(0,3).map(p=>p.name).join(', '))}</small></div>`:''}
   <h2>Últimos movimientos</h2><div class="card">${last.length?last.map(rowTx).join(''):'<div class="empty">Registra tu primera venta para empezar.</div>'}</div>`;
 }
+function rowPay(e){
+  const t=e.t,p=e.p,c=cl(t.cid),sale=t.type==='sale',title=sale?(t.items[0].name+(t.items.length>1?' +'+(t.items.length-1):'')):(t.note||'Gasto');
+  return `<div class="row" data-a="tx" data-id="${t.id}"><span>${sale?'Cobro':'Pago'} · ${esc(title)}<small>${fd(p.date)}${c?' · '+esc(c.name):''} · ${sale?'venta':'gasto'} del ${fd(t.date)}${p.method?' · '+esc(p.method):''}</small></span><b class="${sale?'ok':'bad'}">${sale?'+':'−'}${m(p.amt)}</b></div>`;
+}
 function vMovs(){
-  const l=S.tx.map((t,i)=>[t,i]).filter(x=>(MF==='all'||x[0].type===MF)&&inPer(x[0].date)).sort((a,b)=>a[0].date<b[0].date?1:a[0].date>b[0].date?-1:b[1]-a[1]).map(x=>x[0]);
-  const vs=sum(l.filter(t=>t.type==='sale'),t=>t.total),gs=sum(l.filter(t=>t.type==='expense'),t=>t.total);
-  return `<h1>Movimientos</h1>${perBar()}${chips(MF,'mf',[['all','Todos'],['sale','Ventas'],['expense','Gastos']])}<div class="k" style="margin:0 2px 8px">${l.length} movimiento(s) · Ventas ${m(vs)} · Gastos ${m(gs)}</div><div class="card">${l.length?l.map(rowTx).join(''):'<div class="empty">No hay movimientos.</div>'}</div>`;
+  const l=S.tx.map((t,i)=>[t,i]).filter(x=>(MF==='all'||MF==='cob'||x[0].type===MF)&&inPer(x[0].date)&&MF!=='cob').map(x=>({k:'t',d:x[0].date,i:x[1],t:x[0]}));
+  const cb=[];S.tx.forEach((t,i)=>paysOf(t).forEach(p=>{if(p.date!==t.date&&inPer(p.date)&&(MF==='all'||MF==='cob'||t.type===MF))cb.push({k:'p',d:p.date,i,t,p})}));
+  const all=l.concat(cb).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.i-a.i);
+  const vs=sum(l.filter(e=>e.t.type==='sale'),e=>e.t.total),gs=sum(l.filter(e=>e.t.type==='expense'),e=>e.t.total),cs=sum(cb.filter(e=>e.t.type==='sale'),e=>e.p.amt);
+  return `<h1>Movimientos</h1>${perBar()}${chips(MF,'mf',[['all','Todos'],['sale','Ventas'],['expense','Gastos'],['cob','Cobros']])}<div class="k" style="margin:0 2px 8px">${all.length} movimiento(s) · Ventas ${m(vs)} · Gastos ${m(gs)}${cs?' · Cobros de ventas anteriores '+m(cs):''}</div><div class="card">${all.length?all.map(e=>e.k==='t'?rowTx(e.t):rowPay(e)).join(''):'<div class="empty">No hay movimientos.</div>'}</div>`;
 }
 const srch=()=>`<input placeholder="Buscar..." value="${esc(QS)}" data-f="1">`;
 const hid=n=>n.toLowerCase().includes(QS)?'':'style="display:none"';
