@@ -53,6 +53,9 @@ pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;fo
 #t{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:30;display:none;max-width:90%;font-size:14px}
 button:disabled{opacity:.45}
 .chips.sm{gap:5px}.chips.sm .chip{padding:6px 9px;font-size:14px}.pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.pnav b{flex:1;text-align:center;cursor:pointer}
+.saleSearch{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.saleSearch input[data-f]{min-width:0;flex:1;margin:0}
+.saleSearch button{flex:none;padding:0 12px;height:42px;font-size:14px}
 </style>
 </head>
 <body>
@@ -408,7 +411,7 @@ document.addEventListener('change',async e=>{
 
 function saleM(){
   const est=F.kind==='est';
-  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?'':`<label>${F.reading?'Leyendo PDF…':'Adjuntar cotización externa (PDF)'}<input type="file" id="quoteFile" accept=".pdf,application/pdf" ${F.reading?'disabled':''}></label><small>Solo se importan los ítems. El PDF no se guarda.</small>`}${srch()}
+  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}
   <div>${S.prods.length?S.prods.map(p=>`<div class="row pr" data-n="${esc(p.name.toLowerCase())}" style="cursor:default${hid(p.name)?';display:none':''}"><span>${esc(p.name)}<small>${m(p.price)} · stock ${p.stock}</small></span><span class="st"><button class="s" data-a="dec" data-id="${p.id}">−</button><b>${F.q[p.id]||0}</b><button class="s" data-a="inc" data-id="${p.id}">+</button></span></div>`).join(''):'<div class="empty">No tienes productos. Agrega un artículo libre abajo.</div>'}</div>
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
@@ -805,6 +808,7 @@ const A={
   dec:d=>{F.q[d.id]=Math.max(0,(F.q[d.id]||0)-1);drawM()},
   addfree:()=>{const n=$('fn').value.trim(),p=parseFloat($('fp').value),q=parseFloat($('fq').value)||1;if(!n||!(p>=0)){toast('Escribe nombre y precio');return}F.free.push({name:n,price:p,qty:q});drawM()},
   rmfree:d=>{F.free.splice(+d.i,1);drawM()},
+  pickQuote:()=>$('quoteFile').click(),
   pdfCancel:leaveQuote,
   pdfRemove:d=>{F.pdf.rows.splice(+d.i,1);if(F.pdf.rows.length)drawM();else leaveQuote()},
   pdfAdd:()=>{
