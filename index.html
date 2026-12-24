@@ -285,9 +285,130 @@ function newCart(kind,cid){QS='';F={kind,q:{},free:[],cid:cid||'',pay:'full',pai
 function cItems(){const a=[];for(const id in F.q){const p=prod(id),k=F.keep&&F.keep[id];if(p&&F.q[id]>0)a.push({pid:id,name:p.name,qty:F.q[id],price:k?k.price:p.price,cost:k?k.cost:(p.cost||0)})}F.free.forEach(f=>a.push({pid:null,name:f.name,qty:f.qty,price:f.price,cost:0}));return a}
 const cSub=()=>sum(cItems(),i=>i.qty*i.price);
 const cTot=()=>Math.max(0,cSub()-(+F.disc||0));
+
+// Cotizaciones externas: reconstruir filas por posición, no por orden de lectura.
+function quotePage(items){
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+  function number(s){
+    s=s.replace(/COP|\s|\$/gi,'');
+    if(!/^\d+(?:[.,]\d+)*$/.test(s))return NaN;
+    return Number(s.replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.'));
+  }
+  const cells=items.filter(i=>i.str?.trim()).map(i=>({
+    x:i.transform[4],y:i.transform[5],w:i.width,h:i.height,s:i.str.trim()
+  })).sort((a,b)=>b.y-a.y);
+  const lines=[];
+  for(const c of cells){
+    let line=lines.at(-1);
+    if(!line||line.y-c.y>Math.max(2,c.h*.35))lines.push(line={y:c.y,cells:[]});
+    line.cells.push(c);
+  }
+  const join=a=>a.map(c=>c.s).join(' ');
+  for(const l of lines)l.cells.sort((a,b)=>a.x-b.x);
+  const head=lines.find(l=>/CANT|QTY/.test(norm(join(l.cells)))&&/DESCRIP|PRODUCTO|DETALLE|CONCEPTO|ARTICULO/.test(norm(join(l.cells))));
+  if(!head)return [];
+  const find=re=>head.cells.find(c=>re.test(norm(c.s)));
+  const q=find(/CANT|QTY/),d=find(/DESCRIP|PRODUCTO|DETALLE|CONCEPTO|ARTICULO/);
+  const u=find(/UNIT|PRECIO|VLR|VALOR/),t=find(/TOTAL|IMPORTE/);
+  if(!u||u===t||new Set([q,d,u]).size!==3)return [];
+  const cols=[...new Set([q,d,u,t].filter(Boolean))];
+  const center=c=>c.x+c.w/2;
+  const nearest=c=>/[a-záéíóúñ]/i.test(c.s.replace(/COP/gi,""))?d:cols.reduce((a,b)=>Math.abs(center(c)-center(a))<=Math.abs(center(c)-center(b))?a:b);
+  const rows=[],parts=[];
+  for(const l of lines.slice(lines.indexOf(head)+1)){
+    if(/^(?:SUB\s*TOTAL|TOTAL|IVA\b|FORMA DE PAGO|OBSERVACIONES|DESCUENTO|CONDICIONES|NOTAS?\b)/.test(norm(join(l.cells))))break;
+    const field=k=>join(l.cells.filter(c=>nearest(c)===k));
+    const qty=number(field(q)),price=number(field(u));
+    if(qty>0&&Number.isFinite(price)){
+      const total=number(field(t));
+      rows.push({y:l.y,qty,price,parts:[],check:t&&t!==u&&Number.isFinite(total)&&Math.abs(qty*price-total)>.01});
+    }
+    const name=field(d);
+    if(name)parts.push({y:l.y,name});
+  }
+  if(!rows.length)return [];
+  // Entre dos cantidades, el mayor espacio vertical suele separar descripciones.
+  const cuts=rows.slice(1).map((b,i)=>{
+    const a=rows[i],mid=(a.y+b.y)/2;
+    let cut=mid,best=0;
+    for(let j=1;j<parts.length;j++){
+      const high=parts[j-1].y,low=parts[j].y,y=(high+low)/2;
+      if(y<=b.y||y>=a.y)continue;
+      const score=high-low-Math.abs(y-mid)*.12;
+      if(score>best){best=score;cut=y}
+    }
+    return cut;
+  });
+  let index=0;
+  for(const p of parts){
+    while(index<cuts.length&&p.y<cuts[index])index++;
+    rows[index].parts.push(p.name);
+  }
+  return rows.map(r=>({qty:r.qty,price:r.price,name:r.parts.join(' ').replace(/(\p{L})- (\p{L})/gu,'$1$2'),check:r.check}));
+}
+
+function quotePreview(){
+  const p=F.pdf;
+  return `<h3>Revisar cotización</h3><p style="overflow-wrap:anywhere">${esc(p.file)}</p>
+  <p>Verifica los ítems con el PDF. Se agregarán como artículos libres, sin descontar inventario. Impuestos y descuentos no se importan.</p>
+  ${p.skipped?'<b>Páginas sin ítems reconocidos: '+p.skipped+'.</b>':''}
+  ${p.rows.map((r,i)=>`<fieldset style="border:1px solid var(--line);border-radius:12px;margin:10px 0;min-width:0">
+    <legend>Ítem ${i+1}</legend>
+    ${r.check?'<b>El importe del PDF no coincide. Revisa el precio.</b>':''}
+    <label>Descripción<textarea rows="3" data-row="${i}" data-field="name">${esc(r.name)}</textarea></label>
+    <div class="grid">${['qty','price'].map((k,j)=>`<label>${j?'Precio unitario':'Cantidad'}<input type="number" inputmode="decimal" step="any" min="0" data-row="${i}" data-field="${k}" value="${r[k]}"></label>`).join('')}</div>
+    <button class="r" data-a="pdfRemove" data-i="${i}">Quitar</button>
+  </fieldset>`).join('')}
+  <h4 id="pdfSum">${quoteSum()}</h4>
+  <div class="btns"><button data-a="pdfAdd">Agregar a la venta</button><button class="g" data-a="pdfCancel">Cancelar</button></div>`;
+}
+function quoteSum(){return 'Subtotal de '+F.pdf.rows.length+' ítems: '+m(sum(F.pdf.rows,r=>r.qty*r.price))}
+document.addEventListener('input',e=>{
+  const {row,field}=e.target.dataset;
+  if(MS!==quotePreview||!['name','qty','price'].includes(field))return;
+  F.pdf.rows[row][field]=e.target.value;
+  $('pdfSum').textContent=quoteSum();
+});
+function leaveQuote(){delete F.pdf;openM(saleM);document.querySelector('.sh').scrollTop=0}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='quoteFile'||!e.target.files.length)return;
+  const file=e.target.files[0],cart=F;
+  e.target.value='';
+  if(file.size>20*1024*1024)return toast('El PDF supera los 20 MB');
+  cart.reading=true;
+  drawM();
+  let task;
+  try{
+    const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/';
+    const pdf=await import(base+'pdf.min.mjs');
+    pdf.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';
+    task=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false});
+    const doc=await task.promise,rows=[],skipped=[];
+    for(let n=1;n<=doc.numPages;n++){
+      if(cart!==F||MS!==saleM)return;
+      const page=await doc.getPage(n);
+      const found=quotePage((await page.getTextContent()).items);
+      if(!found.length)skipped.push(n);
+      rows.push(...found);
+      page.cleanup();
+    }
+    if(cart!==F||MS!==saleM)return;
+    if(!rows.length)return toast('No se detectaron ítems. Usa un PDF con texto y columnas de cantidad, descripción y precio.');
+    F.pdf={rows,file:file.name,skipped:skipped.join(', ')};
+    openM(quotePreview);
+    document.querySelector('.sh').scrollTop=0;
+  }catch(err){
+    if(cart===F&&MS===saleM)toast(err.name==='PasswordException'?'Elige un PDF sin contraseña':'No se pudo leer el PDF. Revisa el archivo y la conexión.');
+  }finally{
+    delete cart.reading;
+    if(cart===F&&MS===saleM)drawM();
+    task?.destroy();
+  }
+});
+
 function saleM(){
   const est=F.kind==='est';
-  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${srch()}
+  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?'':`<label>${F.reading?'Leyendo PDF…':'Adjuntar cotización externa (PDF)'}<input type="file" id="quoteFile" accept=".pdf,application/pdf" ${F.reading?'disabled':''}></label><small>Solo se importan los ítems. El PDF no se guarda.</small>`}${srch()}
   <div>${S.prods.length?S.prods.map(p=>`<div class="row pr" data-n="${esc(p.name.toLowerCase())}" style="cursor:default${hid(p.name)?';display:none':''}"><span>${esc(p.name)}<small>${m(p.price)} · stock ${p.stock}</small></span><span class="st"><button class="s" data-a="dec" data-id="${p.id}">−</button><b>${F.q[p.id]||0}</b><button class="s" data-a="inc" data-id="${p.id}">+</button></span></div>`).join(''):'<div class="empty">No tienes productos. Agrega un artículo libre abajo.</div>'}</div>
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
@@ -684,7 +805,17 @@ const A={
   dec:d=>{F.q[d.id]=Math.max(0,(F.q[d.id]||0)-1);drawM()},
   addfree:()=>{const n=$('fn').value.trim(),p=parseFloat($('fp').value),q=parseFloat($('fq').value)||1;if(!n||!(p>=0)){toast('Escribe nombre y precio');return}F.free.push({name:n,price:p,qty:q});drawM()},
   rmfree:d=>{F.free.splice(+d.i,1);drawM()},
+  pdfCancel:leaveQuote,
+  pdfRemove:d=>{F.pdf.rows.splice(+d.i,1);if(F.pdf.rows.length)drawM();else leaveQuote()},
+  pdfAdd:()=>{
+    const items=F.pdf.rows.map(r=>({name:r.name.trim(),qty:+r.qty,price:r.price===''?NaN:+r.price}));
+    if(items.some(r=>!r.name||!(r.qty>0)||!(r.price>=0)||!Number.isFinite(r.qty*r.price)))return toast('Revisa descripción, cantidad y precio');
+    F.free.push(...items);
+    leaveQuote();
+    toast('Se agregaron '+items.length+' ítems');
+  },
   savesale:()=>{
+    if(F.reading)return toast('Espera a que termine la lectura del PDF');
     const items=cItems();if(!items.length){toast('Agrega al menos un producto');return}
     const tot=cTot();
     if(F.editId){const t=S.tx.find(x=>x.id===F.editId);if(!t){closeM();return}
