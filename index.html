@@ -374,10 +374,12 @@ document.addEventListener('input',e=>{
   $('pdfSum').textContent=quoteSum();
 });
 function leaveQuote(){delete F.pdf;openM(saleM);document.querySelector('.sh').scrollTop=0}
-document.addEventListener('change',async e=>{
+document.addEventListener('change',e=>{
   if(e.target.id!=='quoteFile'||!e.target.files.length)return;
-  const file=e.target.files[0],cart=F;
-  e.target.value='';
+  const f=e.target.files[0];e.target.value='';importQuote(f);
+});
+async function importQuote(file){
+  const cart=F;
   if(file.size>20*1024*1024)return toast('El PDF supera los 20 MB');
   cart.reading=true;
   drawM();
@@ -408,8 +410,18 @@ document.addEventListener('change',async e=>{
     if(cart===F&&MS===saleM)drawM();
     task?.destroy();
   }
+}
+const isPdf=f=>f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
+const hasFiles=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files');
+document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+document.addEventListener('drop',e=>{
+  if(!hasFiles(e))return;e.preventDefault();
+  const f=Array.from(e.dataTransfer.files).find(isPdf);
+  if(!f){toast('Suelta un archivo PDF');return}
+  if(MS===quotePreview||(MS&&MS!==saleM)){toast('Termina o cierra la ventana abierta antes de soltar el PDF');return}
+  if(!(MS===saleM&&F&&F.kind==='sale'&&!F.editId)){if(MS===saleM){toast('Cierra la ventana actual para importar el PDF como venta nueva');return}newCart('sale','');openM(saleM)}
+  importQuote(f);
 });
-
 function saleM(){
   const est=F.kind==='est';
   return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}

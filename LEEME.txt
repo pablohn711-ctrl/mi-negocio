@@ -111,3 +111,5 @@ v19: al cobrar una venta hay un campo "Descuento en este cobro" que baja el sald
 v20: las cotizaciones llevan "Tiempo de entrega" y "Forma de pago" (predeterminada: 50% anticipado y 50% contraentrega), editables al crear y en la ventana del PDF, y salen en el PDF.
 
 v21: al registrar una venta o guardar una cotizacion sale una ventana con "Descargar PDF" y "Compartir" al instante.
+
+v22: en PC se puede arrastrar un PDF de cotizacion a la app y se abre una venta nueva con sus items para revisar y agregar.
