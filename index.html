@@ -284,7 +284,8 @@ function vAj(){
 }
 
 /* ---------- Carrito (venta / cotización) ---------- */
-function newCart(kind,cid){QS='';F={kind,q:{},free:[],cid:cid||'',pay:'full',paid:'',disc:'',method:'Efectivo',note:'',date:today()}}
+const DEF_PAYT='50% anticipado y 50% contraentrega';
+function newCart(kind,cid){QS='';F={kind,q:{},free:[],cid:cid||'',pay:'full',paid:'',disc:'',method:'Efectivo',note:'',date:today()};if(kind==='est'){F.deliv='';F.payt=DEF_PAYT}}
 function cItems(){const a=[];for(const id in F.q){const p=prod(id),k=F.keep&&F.keep[id];if(p&&F.q[id]>0)a.push({pid:id,name:p.name,qty:F.q[id],price:k?k.price:p.price,cost:k?k.cost:(p.cost||0)})}F.free.forEach(f=>a.push({pid:null,name:f.name,qty:f.qty,price:f.price,cost:0}));return a}
 const cSub=()=>sum(cItems(),i=>i.qty*i.price);
 const cTot=()=>Math.max(0,cSub()-(+F.disc||0));
@@ -416,7 +417,7 @@ function saleM(){
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
   ${inp('Descuento','disc','number','0')}${csel('c','Cliente'+(est?'':' (obligatorio si queda saldo)'))}
-  ${est?inp('Nota','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
+  ${est?inp('Tiempo de entrega','deliv','text','Ej. 5 días hábiles')+inp('Forma de pago','payt','text',DEF_PAYT)+inp('Nota','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
   ${inp('Fecha','date','date')}
   <div class="row" style="cursor:default"><b>Total</b><b class="v" id="ctot">${m(cTot())}</b></div>
   <div class="btns"><button data-a="${est?'saveest':'savesale'}">${est?'Guardar cotización':F.editId?'Guardar cambios':'Registrar venta'}</button><button class="g" data-a="close">Cancelar</button></div>`;
@@ -605,6 +606,7 @@ function drawA4(p,d,B,logo){
   row('TOTAL',m(d.total),1,13,P_PRI);
   if(d.paid!=null){row('Pagado',m(d.paid));const bl=Math.max(0,d.total-d.paid);if(bl>0.004)row('Saldo pendiente',m(bl),1,10.5,P_RED)}
   if(d.pays.length){y+=8;p.t(M,y,'Pagos registrados',9,1,'l',P_GR);y+=14;for(const q of d.pays){p.t(M,y,fdl(q.date)+'   '+(q.method||'')+'   '+m(q.amt),9.5,0,'l',P_INK);y+=13}}
+  if(d.kind==='est'){for(const [k,v] of [['Tiempo de entrega',d.deliv],['Forma de pago',d.payt]])if(v){y+=8;for(const l of p.wrap(k+': '+v,9.5,0,R-M)){p.t(M,y,l,9.5,1,'l',P_INK);y+=12}}}
   if(d.note){y+=8;for(const l of p.wrap('Nota: '+d.note,9.5,0,R-M)){p.t(M,y,l,9.5,0,'l',P_GR);y+=12}}
   if(inv){
     if(y+110>H-M){p.page();y=M}
@@ -652,6 +654,7 @@ function drawT(p,d,B,logo){
   row('TOTAL',m(d.total),1,11.5,P_PRI);
   if(d.paid!=null){row('Pagado',m(d.paid));const bl=Math.max(0,d.total-d.paid);if(bl>0.004)row('Saldo pendiente',m(bl),1,9.5,P_RED)}
   if(d.pays.length){y+=4;for(const q of d.pays){p.t(M,y,fdl(q.date)+' '+(q.method||''),8,0,'l',P_GR);p.t(W-M,y,m(q.amt),8,0,'r',P_GR);y+=10}}
+  if(d.kind==='est'){for(const [k,v] of [['Entrega',d.deliv],['Pago',d.payt]])if(v){y+=4;for(const l of p.wrap(k+': '+v,8,0,cw)){p.t(M,y,l,8,1,'l',P_INK);y+=10}}}
   if(d.note){y+=4;for(const l of p.wrap(d.note,8,0,cw)){p.t(M,y,l,8,0,'l',P_GR);y+=10}}
   if(d.inv){y+=6;for(const l of p.wrap('Son: '+d.words,8,1,cw)){p.t(M,y,l,8,1,'l',P_INK);y+=10}
     if(B.legal){y+=3;for(const l of p.wrap(B.legal,6.5,0,cw)){p.t(M,y,l,6.5,0,'l',P_GR);y+=8}}
@@ -670,7 +673,7 @@ function docOf(kind,id,ov){
   const warn=[];if(inv){const fr=+B.resFrom,to=+B.resTo;if(to&&num>to)warn.push('El N.º '+num+' supera el rango autorizado ('+(fr||'')+' al '+to+').');else if(fr&&num<fr)warn.push('El N.º '+num+' está por debajo del rango autorizado ('+fr+' al '+(to||'')+').');const ex=resExp(B);if(ex&&today()>ex)warn.push('La resolución venció el '+fdl(ex)+'.')}
   let client=null;
   if(c||o.cname||o.cnit){client={name:o.cname||(c&&c.name)||'',nit:('cnit' in o)?(o.cnit||''):((c&&c.nit)||''),phone:(c&&c.phone)||''};if(!client.name&&!client.nit)client=null}
-  return {kind,inv,warn,due,words:inv?words(t.total,B.cur):'',title:sale?(inv?'FACTURA DE VENTA':'RECIBO DE VENTA'):'COTIZACIÓN',num:inv?String(num||0):p4(num),date:t.date,client,issuer:{name:o.name||B.name||'Mi Negocio',custom:!!o.name&&o.name!==B.name,nit:('nit' in o)?(o.nit||''):(B.nit||'')},items:t.items,sub:sum(t.items,i=>i.qty*i.price),disc:t.disc||0,total:t.total,paid:sale?t.paid:null,pays:sale?(t.pays||[]):[],note:t.note||''};
+  return {kind,inv,warn,due,words:inv?words(t.total,B.cur):'',title:sale?(inv?'FACTURA DE VENTA':'RECIBO DE VENTA'):'COTIZACIÓN',num:inv?String(num||0):p4(num),date:t.date,client,issuer:{name:o.name||B.name||'Mi Negocio',custom:!!o.name&&o.name!==B.name,nit:('nit' in o)?(o.nit||''):(B.nit||'')},items:t.items,sub:sum(t.items,i=>i.qty*i.price),disc:t.disc||0,total:t.total,paid:sale?t.paid:null,pays:sale?(t.pays||[]):[],note:t.note||'',deliv:sale?'':(('deliv' in o)?(o.deliv||''):(t.deliv||'')),payt:sale?'':(('payt' in o)?(o.payt||''):(t.payt==null?DEF_PAYT:t.payt))};
 }
 function pdfFor(kind,id,fmt,ov){
   const d=docOf(kind,id,ov),B=Object.assign({},S.biz,{name:d.issuer.name,nit:d.issuer.nit,showName:!!(S.biz.showName||d.issuer.custom)}),T=fmt==='t80';let logo=null;
@@ -681,9 +684,9 @@ const pdfName=d=>(d.kind==='est'?'Cotizacion':d.inv?'Factura':'Recibo')+'-'+d.nu
 const docFind=(kind,id)=>kind==='sale'?S.tx.find(x=>x.id===id&&x.type==='sale'):S.est.find(x=>x.id===id);
 function docF(kind,id){
   const t=docFind(kind,id)||{},o=t.ov||{},B=S.biz,ccid=('cid' in o)?(o.cid||''):(t.cid||''),c=cl(ccid)||{};
-  return {kind,id,fmt:B.fmt||'a4',iname:o.name||B.name||'',init:('nit' in o)?(o.nit||''):(B.nit||''),ccid,cname:o.cname||c.name||'',cnit:('cnit' in o)?(o.cnit||''):(c.nit||''),num:String(kind==='sale'&&B.inv==='1'?(t.fnum||nextInv()):(t.num||'')),due:t.due||''};
+  return {kind,id,fmt:B.fmt||'a4',iname:o.name||B.name||'',init:('nit' in o)?(o.nit||''):(B.nit||''),ccid,cname:o.cname||c.name||'',cnit:('cnit' in o)?(o.cnit||''):(c.nit||''),num:String(kind==='sale'&&B.inv==='1'?(t.fnum||nextInv()):(t.num||'')),due:t.due||'',deliv:('deliv' in o)?(o.deliv||''):(t.deliv||''),payt:('payt' in o)?(o.payt||''):(t.payt==null?DEF_PAYT:t.payt)};
 }
-const ovFromF=()=>({name:(F.iname||'').trim(),nit:(F.init||'').trim(),cid:F.ccid||'',cname:(F.cname||'').trim(),cnit:(F.cnit||'').trim(),num:Math.round(+F.num)||0,due:(F.due||'').trim()});
+const ovFromF=()=>({name:(F.iname||'').trim(),nit:(F.init||'').trim(),cid:F.ccid||'',cname:(F.cname||'').trim(),cnit:(F.cnit||'').trim(),num:Math.round(+F.num)||0,due:(F.due||'').trim(),deliv:(F.deliv||'').trim(),payt:(F.payt||'').trim()});
 function ovStore(){
   const t=docFind(F.kind,F.id);if(!t)return;
   if(F.kind==='sale'){
@@ -692,6 +695,7 @@ function ovStore(){
     const dv=/^\d{4}-\d{2}-\d{2}$/.test(F.due||'')?F.due:'';
     if(dv!==(t.due||'')){if(dv)t.due=dv;else delete t.due;save()}
   }
+  if(F.kind==='est'){const dl=(F.deliv||'').trim(),py=(F.payt||'').trim();if(dl!==(t.deliv||'')||py!==(t.payt==null?DEF_PAYT:t.payt)){t.deliv=dl;t.payt=py;save()}}
   const B=S.biz,v=ovFromF(),c=cl(v.cid)||{},o={};
   if(v.name&&v.name!==(B.name||''))o.name=v.name;
   if(v.nit!==(B.nit||''))o.nit=v.nit;
@@ -706,7 +710,7 @@ function docM(){
   if(!d)return '<p>No se encontró el documento.</p><div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
   const est=F.kind==='est';
   return `<h3>${esc(d.title)} N.º ${d.num}</h3><p class="k">${fdl(d.date)} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
-  <h4 style="margin:10px 0 2px">Datos que saldrán en el documento</h4><p class="k" style="margin:0 0 6px">Puedes cambiarlos solo para este recibo antes de descargarlo.</p>${inp('Nombre del negocio','iname')}${inp('NIT del negocio','init')}<label>Elegir cliente guardado (${S.cts.length} contactos)</label><select data-b="ccid"><option value="">— Sin cliente / escribir a mano —</option>${S.cts.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='c'?-1:1)||a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${F.ccid===c.id?'selected':''}>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}${c.kind==='p'?' (proveedor)':''}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="c" style="margin-top:6px">+ Nuevo cliente</button>${inp('Nombre del cliente','cname')}${inp('NIT del cliente','cnit')}${d.inv?`<p class="k" style="margin:8px 0 2px">Última factura emitida: <b>N.º ${lastInv()||'—'}</b>${docFind(F.kind,F.id).fnum?'':' · esta se numera al descargar o compartir el PDF'}</p>${inp('N.º de factura','num','number')}${inp('Vencimiento (opcional)','due','date')}${d.warn.map(w=>`<p class="k" style="color:#b45309">⚠ ${esc(w)}</p>`).join('')}`:''}
+  <h4 style="margin:10px 0 2px">Datos que saldrán en el documento</h4><p class="k" style="margin:0 0 6px">Puedes cambiarlos solo para este recibo antes de descargarlo.</p>${inp('Nombre del negocio','iname')}${inp('NIT del negocio','init')}<label>Elegir cliente guardado (${S.cts.length} contactos)</label><select data-b="ccid"><option value="">— Sin cliente / escribir a mano —</option>${S.cts.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='c'?-1:1)||a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${F.ccid===c.id?'selected':''}>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}${c.kind==='p'?' (proveedor)':''}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="c" style="margin-top:6px">+ Nuevo cliente</button>${inp('Nombre del cliente','cname')}${inp('NIT del cliente','cnit')}${est?inp('Tiempo de entrega','deliv','text','Ej. 5 días hábiles')+inp('Forma de pago','payt','text',DEF_PAYT):''}${d.inv?`<p class="k" style="margin:8px 0 2px">Última factura emitida: <b>N.º ${lastInv()||'—'}</b>${docFind(F.kind,F.id).fnum?'':' · esta se numera al descargar o compartir el PDF'}</p>${inp('N.º de factura','num','number')}${inp('Vencimiento (opcional)','due','date')}${d.warn.map(w=>`<p class="k" style="color:#b45309">⚠ ${esc(w)}</p>`).join('')}`:''}
   <label>Formato del PDF</label><select data-b="fmt"><option value="a4" ${F.fmt!=='t80'?'selected':''}>Carta (hoja completa)</option><option value="t80" ${F.fmt==='t80'?'selected':''}>Ticket 80 mm</option></select>
   <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
   ${est?`<div class="btns"><button class="g" data-a="est2sale" data-id="${F.id}">Convertir en venta</button><button class="r" data-a="delest" data-id="${F.id}">Borrar</button></div>`:''}
@@ -838,7 +842,7 @@ const A={
   },
   saveest:()=>{
     const items=cItems();if(!items.length){toast('Agrega al menos un producto');return}
-    const e={id:uid(),num:nextNum('est'),date:vd(F.date),items,disc:+F.disc||0,total:cTot(),cid:F.cid,note:F.note};
+    const e={id:uid(),num:nextNum('est'),date:vd(F.date),items,disc:+F.disc||0,total:cTot(),cid:F.cid,note:F.note,deliv:(F.deliv||'').trim(),payt:(F.payt||'').trim()};
     S.est.push(e);save();closeM();render();toast('Cotización guardada');
   },
   estd:d=>{ensureNum('est',d.id);F=docF('est',d.id);openM(docM)},

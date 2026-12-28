@@ -107,3 +107,5 @@ v17: en Movimientos, los cobros de ventas anteriores aparecen en el dia en que e
 v18: los cobros en Movimientos abren el editor del pago; en la ficha del cliente, tocar una cuenta por cobrar abre el detalle (editar/borrar) y hay boton Cobrar aparte.
 
 v19: al cobrar una venta hay un campo "Descuento en este cobro" que baja el saldo sin contarlo como dinero recibido.
+
+v20: las cotizaciones llevan "Tiempo de entrega" y "Forma de pago" (predeterminada: 50% anticipado y 50% contraentrega), editables al crear y en la ventana del PDF, y salen en el PDF.
