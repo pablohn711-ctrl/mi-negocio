@@ -4,7 +4,7 @@
    dos aparatos pueden trabajar a la vez sin pisarse el negocio completo.
    Los borrados viajan como "lápidas" ({_del:true,_u}). */
 
-export const COLS = ['prods', 'cts', 'tx', 'est', 'biz'];
+export const COLS = ['prods', 'cts', 'tx', 'est', 'ped', 'biz'];
 
 const strip = r => { const o = {}; for (const k of Object.keys(r)) if (k !== '_u') o[k] = r[k]; return o; };
 const clean = r => JSON.parse(JSON.stringify(r));
@@ -21,10 +21,11 @@ const byId = (a, b) => (a.id.length - b.id.length) || (a.id < b.id ? -1 : a.id >
 
 /* backend: { set(col,id,data) -> Promise, listen(col, cb) -> unsubscribe }
    cb(changes, meta): changes=[{id,type,data}], meta={fromCache,offline,pending} */
-export function createSync({ getState, backend, onChange, onStatus, onError, now = () => Date.now(), deadline = 6000 }) {
+export function createSync({ getState, backend, onChange, onStatus, onError, now = () => Date.now(), deadline = 6000, cols = COLS, readOnly = false }) {
   const S = () => getState();
+  const ACT = COLS.filter(c => cols.includes(c));
   const known = {}, tombU = {}, ready = {};
-  COLS.forEach(c => { known[c] = {}; tombU[c] = {}; ready[c] = false; });
+  COLS.forEach(c => { known[c] = {}; tombU[c] = {}; ready[c] = !ACT.includes(c); });
   let all = false, stops = [], timer = null, stopped = false, pendingWrites = false;
 
   const list = c => c === 'biz' ? [Object.assign({ id: 'main' }, S().biz)] : (S()[c] || []);
@@ -65,7 +66,8 @@ export function createSync({ getState, backend, onChange, onStatus, onError, now
   }
 
   function pushDiff() {
-    for (const c of COLS) {
+    if (readOnly) return;
+    for (const c of ACT) {
       const cur = list(c), ids = new Set();
       for (const r of cur) {
         ids.add(r.id);
@@ -96,8 +98,8 @@ export function createSync({ getState, backend, onChange, onStatus, onError, now
 
   function start() {
     stopped = false;
-    timer = setTimeout(() => { COLS.forEach(c => { ready[c] = true; }); checkAll(); }, deadline);
-    for (const c of COLS) {
+    timer = setTimeout(() => { ACT.forEach(c => { ready[c] = true; }); checkAll(); }, deadline);
+    for (const c of ACT) {
       const un = backend.listen(c, (changes, meta = {}) => {
         if (stopped) return;
         pendingWrites = !!meta.pending;

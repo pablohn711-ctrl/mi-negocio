@@ -115,3 +115,13 @@ v21: al registrar una venta o guardar una cotizacion sale una ventana con "Desca
 v22: en PC se puede arrastrar un PDF de cotizacion a la app y se abre una venta nueva con sus items para revisar y agregar.
 
 v23: lectura de facturas electronicas DIAN (Solucion gratuita) en PDF: items, cliente (por NIT), fecha, N.o FE y forma de pago.
+
+v24: PEDIDOS (tablero tipo Trello), numeros de WhatsApp por tarjeta y EQUIPO con permisos.
+  - Pestana "Pedidos": columnas editables (por defecto las de tu Trello), tarjetas con cliente, varios WhatsApp,
+    fecha de entrega, responsable y notas; se mueven con las flechas o arrastrando en PC; buscador.
+  - "Crear pedido" desde una venta o cotizacion; al llegar a la ultima columna ofrece cobrar el saldo.
+  - Mas > Equipo y permisos (solo el dueno): invita por correo de Google. Niveles: Operario (crea y edita) o Solo ver,
+    y por persona decides si ve ventas/reportes, contactos y productos. Todos ven Pedidos.
+  - IMPORTANTE (una sola vez): publicar las reglas nuevas de Firestore. Firebase > Firestore Database > Reglas:
+    borra lo que hay, pega TODO el contenido del archivo firestore.rules y pulsa Publicar.
+    Sin este paso el equipo no funciona (tus datos personales siguen igual de privados).
