@@ -2,9 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---- Funciones auxiliares ----
     function signedIn() { return request.auth != null; }
-    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
     function memId(owner) { return owner + '__' + request.auth.token.email; }
     function isMember(owner) {
       return verified() && exists(/databases/$(database)/documents/equipos/$(memId(owner)));
@@ -17,7 +16,6 @@ service cloud.firestore {
         || (col == 'prods' && mem(owner).prods == true);
     }
 
-    // ---- Invitaciones al equipo: equipos/{dueño}__{correo} ----
     match /equipos/{id} {
       allow read: if signedIn() && (resource.data.owner == request.auth.uid
                       || (verified() && resource.data.email == request.auth.token.email));
@@ -32,7 +30,6 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
     }
 
-    // ---- Datos del negocio: usuarios/{dueño}/{colección}/{id} ----
     match /usuarios/{owner}/{col}/{id} {
       allow read, write: if signedIn() && request.auth.uid == owner;
       allow read: if isMember(owner) && colOk(owner, col);
