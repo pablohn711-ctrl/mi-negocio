@@ -125,3 +125,5 @@ v24: PEDIDOS (tablero tipo Trello), numeros de WhatsApp por tarjeta y EQUIPO con
   - IMPORTANTE (una sola vez): publicar las reglas nuevas de Firestore. Firebase > Firestore Database > Reglas:
     borra lo que hay, pega TODO el contenido del archivo firestore.rules y pulsa Publicar.
     Sin este paso el equipo no funciona (tus datos personales siguen igual de privados).
+
+v25: columnas del tablero mas delgadas y adaptables (6 caben en PC; ~2,5 en el celular).

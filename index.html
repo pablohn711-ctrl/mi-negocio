@@ -59,14 +59,14 @@ button:disabled{opacity:.45}
 nav button{font-size:10px}nav button span{font-size:18px}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.phead button{padding:8px 12px;font-size:14px}
 .board{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding:4px 0 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.pcol{flex:0 0 min(82vw,290px);background:var(--soft);border-radius:12px;padding:8px;scroll-snap-align:start}
-.pcol header{display:flex;align-items:center;gap:8px;padding:2px 2px 6px}.pcol header b{flex:1;font-size:13px;letter-spacing:.2px}.pcol header span{color:var(--mute);font-size:13px}
-.pcol header button.s{padding:3px 10px;font-size:16px}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:6px 0;cursor:pointer}.pcard b{font-size:14px;overflow-wrap:anywhere}.pcard small{display:block;margin-top:1px}
-.pmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.pill{font-size:12px;background:var(--soft);color:var(--ink);padding:2px 8px;border-radius:99px}.pill.bad{background:var(--bad);color:#fff}.pill.warn{background:var(--warn);color:#fff}.pill.wa{color:var(--ok);font-weight:600}
-.pmv{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}.pmv button.s{padding:2px 12px;font-size:13px}
-.pAdd{width:100%;margin-top:6px}
-@media (min-width:900px){.pcol{flex-basis:270px}}
+.pcol{flex:1 0 150px;max-width:230px;min-width:0;background:var(--soft);border-radius:12px;padding:6px;scroll-snap-align:start}
+.pcol header{display:flex;align-items:center;gap:6px;padding:2px 2px 5px}.pcol header b{flex:1;font-size:11.5px;letter-spacing:.2px;line-height:1.2;overflow-wrap:anywhere}.pcol header span{color:var(--mute);font-size:12px}
+.pcol header button.s{padding:2px 8px;font-size:15px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;margin:5px 0;cursor:pointer}.pcard b{font-size:13px;line-height:1.25;overflow-wrap:anywhere;display:block}.pcard small{display:block;margin-top:1px;font-size:11.5px;overflow-wrap:anywhere}
+.pmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pill{font-size:11px;background:var(--soft);color:var(--ink);padding:1px 6px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.bad{background:var(--bad);color:#fff}.pill.warn{background:var(--warn);color:#fff}.pill.wa{color:var(--ok);font-weight:600}
+.pmv{display:flex;gap:5px;justify-content:flex-end;margin-top:5px}.pmv button.s{padding:1px 9px;font-size:11px}
+.pAdd{width:100%;margin-top:5px;padding:8px 6px;font-size:13px}
+@media (max-width:640px){.pcol{flex:0 0 40vw;max-width:170px}}
 </style>
 </head>
 <body>
