@@ -705,6 +705,12 @@ function ovStore(){
   if(JSON.stringify(o)!==JSON.stringify(t.ov||{})){if(Object.keys(o).length)t.ov=o;else delete t.ov;save()}
 }
 function pdfBlob(){ovStore();const ov=ovFromF(),d=docOf(F.kind,F.id,ov);return{name:pdfName(d),blob:new Blob([pdfFor(F.kind,F.id,F.fmt,ov)],{type:'application/pdf'})}}
+function doneM(){
+  const d=docOf(F.kind,F.id,ovFromF());if(!d)return '<div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
+  return `<h3>✓ ${esc(F.done||'Listo')}</h3><p class="k">${esc(d.title)}${d.inv?' N.º '+d.num:''} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
+  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
+  <div class="btns"><button class="g" data-a="doneedit">Cambiar datos del PDF</button><button class="g" data-a="close">Listo</button></div>`;
+}
 function docM(){
   const d=docOf(F.kind,F.id,ovFromF());
   if(!d)return '<p>No se encontró el documento.</p><div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
@@ -838,13 +844,14 @@ const A={
     const dt=vd(F.date);
     const t={id:uid(),type:'sale',num:nextNum('sale'),date:dt,items,disc:+F.disc||0,total:tot,paid,cid:F.cid,note:F.note,pays:paid>0?[{date:dt,amt:paid,method:F.method}]:[]};
     S.tx.push(t);if(F.fromEst)S.est=S.est.filter(e=>e.id!==F.fromEst);
-    save();closeM();render();toast('Venta registrada');
+    save();closeM();render();F=docF('sale',t.id);F.done='Venta registrada';openM(doneM);
   },
   saveest:()=>{
     const items=cItems();if(!items.length){toast('Agrega al menos un producto');return}
     const e={id:uid(),num:nextNum('est'),date:vd(F.date),items,disc:+F.disc||0,total:cTot(),cid:F.cid,note:F.note,deliv:(F.deliv||'').trim(),payt:(F.payt||'').trim()};
-    S.est.push(e);save();closeM();render();toast('Cotización guardada');
+    S.est.push(e);save();closeM();render();F=docF('est',e.id);F.done='Cotización guardada';openM(doneM);
   },
+  doneedit:()=>openM(docM),
   estd:d=>{ensureNum('est',d.id);F=docF('est',d.id);openM(docM)},
   pdfdl:()=>{try{const r=pdfBlob();const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('PDF listo: '+r.name)}catch(e){toast('No se pudo crear el PDF')}},
   pdfsh:()=>{try{const r=pdfBlob(),f=new File([r.blob],r.name,{type:'application/pdf'});if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('Tu aparato no permite compartir archivos; usa Descargar');return}navigator.share({files:[f],title:r.name}).catch(()=>{})}catch(e){toast('No se pudo compartir')}},
