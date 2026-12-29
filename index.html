@@ -99,7 +99,9 @@ nav button{font-size:9.5px;padding:8px 0;letter-spacing:-.2px}nav button span{fo
 .eit{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.eit th{text-align:left;font-size:11.5px;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}.eit td{padding:6px;border-bottom:1px solid var(--line)}.eit th:nth-child(n+2),.eit td:nth-child(n+2){text-align:right;white-space:nowrap}
 .eto{margin:8px 0 4px auto;max-width:260px}.eto div{display:flex;justify-content:space-between;padding:2px 0}.eto .g2{font-weight:700;font-size:15px;border-top:1px solid var(--line);margin-top:3px;padding-top:5px}
 .epn{font-size:12.5px;color:var(--mute);margin:3px 0}.epb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.epb button{padding:7px 12px;font-size:13px;min-height:0}.epb button.sale{background:var(--ok);color:#fff;flex:1;padding:11px;font-size:15px}
+.epf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.eit td input{margin:0;padding:5px 7px;font-size:13px}.eit td input[type=number]{text-align:right}.eto input{margin:0;padding:4px 7px}.epb button.wa{background:#1f845a;color:#fff}.epw label{margin-top:4px}
 .lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
+@media (min-width:900px){body{font-size:14px}main{max-width:720px;padding:14px}h1{font-size:19px}h2{font-size:15px;margin:14px 0 6px}h3{font-size:17px}.card{padding:10px 12px;border-radius:11px;margin-bottom:9px}.v{font-size:21px}input,select,textarea{padding:7px 9px;font-size:14px;margin:3px 0 6px;border-radius:8px}input[type=date]{min-height:36px}button,.btn{padding:8px 13px;font-size:14px;border-radius:8px}.big{padding:12px;font-size:15px}.row{padding:7px 0;font-size:13.5px}.row small{font-size:12px}.chip{padding:5px 11px;font-size:13px}.chips{margin:7px 0}.k,small{font-size:12px}.sh{padding:14px 14px 16px}}
 </style>
 </head>
 <body>
@@ -314,15 +316,27 @@ function vRep(){
 }
 let ESEL=null;
 const wideScr=()=>window.matchMedia&&matchMedia('(min-width:900px)').matches;
+const estTot=e=>{e.total=Math.max(0,sum(e.items,i=>(+i.qty||0)*(+i.price||0))-(+e.disc||0))};
+const estEdit=e=>`<div class="ep"><div class="eph"><div><h2 style="margin:0">Cotización N.º ${e.num||'—'}</h2><span class="k">${fdl(e.date)}</span></div><b class="ept" id="eptot">${m(e.total)}</b></div>
+  <div class="epc">${cl(e.cid)?`<b>${esc(cl(e.cid).name)}</b>${cl(e.cid).nit?' · NIT '+esc(cl(e.cid).nit):''}${cl(e.cid).phone?' · '+esc(cl(e.cid).phone):''}`:'<span class="k">Sin cliente</span>'}</div>
+  <table class="eit"><thead><tr><th>Descripción</th><th style="width:64px">Cant.</th><th style="width:104px">Precio</th><th style="width:100px">Total</th><th style="width:26px"></th></tr></thead><tbody>${e.items.map((i,n)=>`<tr><td><input data-ee="name" data-i="${n}" value="${esc(i.name)}" placeholder="Descripción"></td><td><input data-ee="qty" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.qty)}"></td><td><input data-ee="price" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.price)}"></td><td id="eit${n}">${m((+i.qty||0)*(+i.price||0))}</td><td><button class="r" data-a="estrmi" data-i="${n}" aria-label="Quitar ítem">✕</button></td></tr>`).join('')}</tbody></table>
+  <div class="epb"><button class="g" data-a="estaddi">+ Añadir ítem</button></div>
+  <div class="eto"><div><span>Descuento</span><input data-ee="disc" type="number" inputmode="decimal" value="${esc(e.disc||'')}" placeholder="0" style="width:110px;text-align:right"></div><div class="g2"><span>Total</span><span id="eptot2">${m(e.total)}</span></div></div>
+  <div class="epf"><div><label>Tiempo de entrega</label><input data-ee="deliv" value="${esc(e.deliv||'')}" placeholder="Ej. 5 días hábiles"></div><div><label>Forma de pago</label><input data-ee="payt" value="${esc(e.payt==null?'':e.payt)}" placeholder="${esc(DEF_PAYT)}"></div></div>
+  <label>Nota</label><input data-ee="note" value="${esc(e.note||'')}" placeholder="Ej. válida 15 días">`;
 function estPanel(e){
-  const c=cl(e.cid),sub=sum(e.items,i=>i.qty*i.price),ped=(S.ped||[]).some(x=>x.estid===e.id);
-  return `<div class="ep"><div class="eph"><div><h2 style="margin:0">Cotización N.º ${e.num||'—'}</h2><span class="k">${fdl(e.date)}</span></div><b class="ept">${m(e.total)}</b></div>
-  <div class="epc">${c?`<b>${esc(c.name)}</b>${c.nit?' · NIT '+esc(c.nit):''}${c.phone?' · '+esc(c.phone):''}`:'<span class="k">Sin cliente</span>'}</div>
-  <table class="eit"><thead><tr><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Total</th></tr></thead><tbody>${e.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${m(i.price)}</td><td>${m(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>
-  <div class="eto">${e.disc?`<div><span>Subtotal</span><span>${m(sub)}</span></div><div><span>Descuento</span><span>−${m(e.disc)}</span></div>`:''}<div class="g2"><span>Total</span><span>${m(e.total)}</span></div></div>
-  ${e.deliv?`<div class="epn"><b>Entrega:</b> ${esc(e.deliv)}</div>`:''}${e.payt?`<div class="epn"><b>Pago:</b> ${esc(e.payt)}</div>`:''}${e.note?`<div class="epn"><b>Nota:</b> ${esc(e.note)}</div>`:''}
-  <div class="epb"><button class="sale" data-a="est2sale" data-id="${e.id}">✅ Convertir en venta</button></div>
-  <div class="epb"><button class="g" data-a="estpdf" data-id="${e.id}">⬇ PDF</button>${navigator.share?`<button class="g" data-a="estshare" data-id="${e.id}">↗ Compartir</button>`:''}<button class="g" data-a="estd" data-id="${e.id}">✎ Datos del PDF</button>${ped?'':`<button class="g" data-a="pedfromest" data-id="${e.id}">📋 Crear pedido</button>`}<button class="r" data-a="delest" data-id="${e.id}">🗑</button></div></div>`;
+  const ped=(S.ped||[]).some(x=>x.estid===e.id);
+  return estEdit(e)+`<div class="epb"><button class="sale" data-a="est2sale" data-id="${e.id}">✅ Convertir en venta</button></div>
+  <div class="epb"><button class="g" data-a="estpdf" data-id="${e.id}">⬇ PDF</button><button class="wa" data-a="estwa" data-id="${e.id}">💬 WhatsApp</button><button class="g" data-a="estcopy" data-id="${e.id}">⧉ Copiar texto</button><button class="g" data-a="estd" data-id="${e.id}">✎ Datos del PDF</button>${ped?'':`<button class="g" data-a="pedfromest" data-id="${e.id}">📋 Crear pedido</button>`}<button class="r" data-a="delest" data-id="${e.id}">🗑</button></div></div>`;
+}
+function estText(e){
+  const c=cl(e.cid),L=['*'+(S.biz.name||'Cotización')+'*','Cotización N.º '+(e.num||'')+' · '+fdl(e.date)];
+  if(c)L.push('Cliente: '+c.name);L.push('');
+  e.items.forEach(i=>L.push('• '+i.name+' x'+i.qty+' — '+m((+i.qty||0)*(+i.price||0))));
+  if(e.disc)L.push('Descuento: −'+m(e.disc));
+  L.push('','*Total: '+m(e.total)+'*');
+  if(e.deliv)L.push('Tiempo de entrega: '+e.deliv);if(e.payt)L.push('Forma de pago: '+e.payt);if(e.note)L.push(e.note);
+  return L.join('\n');
 }
 function vEst(){
   const l=S.est.slice().reverse(),wide=wideScr();
@@ -881,7 +895,7 @@ function pdfBlob(){ovStore();const ov=ovFromF(),d=docOf(F.kind,F.id,ov);return{n
 function doneM(){
   const d=docOf(F.kind,F.id,ovFromF());if(!d)return '<div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
   return `<h3>✓ ${esc(F.done||'Listo')}</h3><p class="k">${esc(d.title)}${d.inv?' N.º '+d.num:''} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
-  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
+  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${F.kind==='est'?`<button class="g" data-a="estwa" data-id="${F.id}">💬 WhatsApp</button>`:''}${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
   <div class="btns"><button class="g" data-a="doneedit">Cambiar datos del PDF</button><button class="g" data-a="close">Listo</button></div>`;
 }
 function docM(){
@@ -891,7 +905,7 @@ function docM(){
   return `<h3>${esc(d.title)} N.º ${d.num}</h3><p class="k">${fdl(d.date)} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
   <h4 style="margin:10px 0 2px">Datos que saldrán en el documento</h4><p class="k" style="margin:0 0 6px">Puedes cambiarlos solo para este recibo antes de descargarlo.</p>${inp('Nombre del negocio','iname')}${inp('NIT del negocio','init')}<label>Elegir cliente guardado (${S.cts.length} contactos)</label><select data-b="ccid"><option value="">— Sin cliente / escribir a mano —</option>${S.cts.slice().sort((a,b)=>(a.kind===b.kind?0:a.kind==='c'?-1:1)||a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${F.ccid===c.id?'selected':''}>${esc(c.name)}${c.nit?' · '+esc(c.nit):''}${c.kind==='p'?' (proveedor)':''}</option>`).join('')}</select><button class="g" data-a="ctq" data-v="c" style="margin-top:6px">+ Nuevo cliente</button>${inp('Nombre del cliente','cname')}${inp('NIT del cliente','cnit')}${est?inp('Tiempo de entrega','deliv','text','Ej. 5 días hábiles')+inp('Forma de pago','payt','text',DEF_PAYT):''}${d.inv?`<p class="k" style="margin:8px 0 2px">Última factura emitida: <b>N.º ${lastInv()||'—'}</b>${docFind(F.kind,F.id).fnum?'':' · esta se numera al descargar o compartir el PDF'}</p>${inp('N.º de factura','num','number')}${inp('Vencimiento (opcional)','due','date')}${d.warn.map(w=>`<p class="k" style="color:#b45309">⚠ ${esc(w)}</p>`).join('')}`:''}
   <label>Formato del PDF</label><select data-b="fmt"><option value="a4" ${F.fmt!=='t80'?'selected':''}>Carta (hoja completa)</option><option value="t80" ${F.fmt==='t80'?'selected':''}>Ticket 80 mm</option></select>
-  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
+  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${est?`<button class="g" data-a="estwa" data-id="${F.id}">💬 WhatsApp</button>`:''}${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
   ${est?`<div class="btns"><button class="g" data-a="est2sale" data-id="${F.id}">Convertir en venta</button>${(S.ped||[]).some(x=>x.estid===F.id)?'':`<button class="g" data-a="pedfromest" data-id="${F.id}">Crear pedido</button>`}<button class="r" data-a="delest" data-id="${F.id}">Borrar</button></div>`:''}
   <div class="btns"><button class="g" data-a="close">Cerrar</button></div>
   <p class="k">Los datos del negocio salen de Más → Ajustes del negocio.</p>`;
@@ -1041,6 +1055,11 @@ const A={
     S.est.push(e);save();closeM();render();F=docF('est',e.id);F.done='Cotización guardada';openM(doneM);
   },
   doneedit:()=>openM(docM),
+  estaddi:()=>{const e=S.est.find(x=>x.id===ESEL);if(!e)return;e.items.push({name:'',qty:1,price:0,cost:0});estTot(e);save();render(true)},
+  estrmi:d=>{const e=S.est.find(x=>x.id===ESEL);if(!e)return;if(e.items.length<2){toast('La cotización necesita al menos un ítem');return}e.items.splice(+d.i,1);estTot(e);save();render(true)},
+  estwa:d=>{const e=S.est.find(x=>x.id===d.id);if(!e)return;const c=cl(e.cid),ph=c&&c.phone?waNum(c.phone):'';ensureNum('est',e.id);
+    window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(estText(e)),'_blank','noopener');toast('Se abrió WhatsApp con el resumen. Para enviar el PDF, descárgalo y adjúntalo.')},
+  estcopy:d=>{const e=S.est.find(x=>x.id===d.id);if(!e)return;const t=estText(e);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Texto copiado'),()=>{window.prompt('Copia el texto:',t)})},
   estsel:d=>{if(wideScr()){ESEL=d.id;render(true)}else A.estd(d)},
   estpdf:d=>{ensureNum('est',d.id);F=docF('est',d.id);A.pdfdl()},
   estshare:d=>{ensureNum('est',d.id);F=docF('est',d.id);A.pdfsh()},
@@ -1141,7 +1160,7 @@ function copyTxt(t){
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():toast('No se pudo copiar; selecciona el texto manualmente')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
 }
-const RO_OK=new Set(['estsel','estpdf','estshare','estd','tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','theme','pedopen','pedmenu','pedarchs','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
+const RO_OK=new Set(['estsel','estpdf','estshare','estwa','estcopy','estd','tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','theme','pedopen','pedmenu','pedarchs','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
 document.addEventListener('click',e=>{
   const o=e.target;{const mn=document.querySelector('.pmenu');if(mn&&!(o.closest&&o.closest('[data-a=pedmenu]')))setTimeout(()=>mn.remove(),0)}
   if(o.classList&&o.classList.contains('ov')){closeM();return}
@@ -1399,6 +1418,12 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.data
   if(k==='mg')c.mg=el.value;else{const l=c.lines[+el.dataset.i];if(!l)return;l[k]=k==='on'?el.checked:el.value;if(k==='t'||k==='on'){}const cs=$('cs'+el.dataset.i);if(cs)cs.textContent=m(calcSub(l))}
   const t=$('calctot');if(t)t.innerHTML=calcTot();const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!c.lines.some(l=>l.on)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cc==='on'&&F&&F.kind==='est'){const l=calcOf().lines[+el.dataset.i];if(l)l.on=el.checked;const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!calcOf().lines.some(x=>x.on)}});
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ee)return;const q=S.est.find(x=>x.id===ESEL);if(!q)return;const k=el.dataset.ee;
+  if(k==='name'||k==='qty'||k==='price'){const it=q.items[+el.dataset.i];if(!it)return;it[k]=k==='name'?el.value:el.value===''?'':+el.value;const c=$('eit'+el.dataset.i);if(c)c.textContent=m((+it.qty||0)*(+it.price||0))}
+  else if(k==='disc')q.disc=+el.value||0;else q[k]=el.value;
+  estTot(q);const t1=$('eptot'),t2=$('eptot2');if(t1)t1.textContent=m(q.total);if(t2)t2.textContent=m(q.total);
+  clearTimeout(window._est);window._est=setTimeout(()=>{save()},500)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.ee){clearTimeout(window._est);save();const q=S.est.find(x=>x.id===ESEL),b=q&&document.querySelector('.er[data-id="'+q.id+'"] b');if(b)b.textContent=m(q.total)}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.pa)PADV[el.dataset.pa]=el.value});
 document.addEventListener('keydown',e=>{const el=e.target;if(el.dataset&&el.dataset.pa==='title'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.padd_ok()}if(el.dataset&&el.dataset.pa&&e.key==='Escape')A.padd_x()});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='trelloFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){toast('Ese archivo no es un JSON de Trello');return}const c=parseTrello(j);if(!c.length){toast('No encontré listas ni tarjetas en el archivo');return}const r=applyImport(c);closeM();render(true);toast(r)})}});

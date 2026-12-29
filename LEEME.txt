@@ -139,3 +139,4 @@ v33: Apariencia (automatico/claro/oscuro) en Mas; tablero de Pedidos con colores
 v34: nivel Operario ahora se llama Disenador y puede hacer/ver cotizaciones (hay que volver a publicar firestore.rules); calculadora de costos en cotizaciones (solo PC).
 v35: pestana Cotizaciones en la barra inferior.
 v36: Cotizaciones en PC: lista compacta y vista de la cotizacion al lado con boton Convertir en venta, PDF, compartir, crear pedido.
+v37: cotizaciones editables en el panel (items, cantidad, precio, descripcion, entrega, pago, nota), WhatsApp (wa.me / WhatsApp Web) y copiar texto; interfaz mas compacta en PC.
