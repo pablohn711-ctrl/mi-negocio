@@ -1129,6 +1129,27 @@ const canEdit=()=>!SY.team||SY.team.rol==='op';
 const ROL={op:'Operario',ver:'Solo ver'};
 const phonesOf=c=>String(c.phone||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
 let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:'',due:'',client:'',show:{}};
+const pedIsLast=colId=>{const c=pedCols();return c[c.length-1].id===colId};
+const pedUrg=c=>!!c.due&&dueDays(c.due)<7;
+function pedList(colId){
+  const last=pedIsLast(colId),l=pedCards().filter(c=>c.col===colId);
+  if(last)return l.sort((a,b)=>(b.ord||0)-(a.ord||0));
+  return l.sort((a,b)=>{const ua=pedUrg(a),ub=pedUrg(b);if(ua!==ub)return ua?-1:1;if(ua&&a.due!==b.due)return a.due<b.due?-1:1;return(a.ord||0)-(b.ord||0)});
+}
+function pedRenum(colId,list){const n=list.length,last=pedIsLast(colId);list.forEach((c,i)=>{c.ord=last?n-i:i+1})}
+function pedPlace(id,colId,beforeId){
+  const c=pedCards().find(x=>x.id===id);if(!c||!canEdit())return;
+  const l=pedList(colId).filter(x=>x.id!==id);let i=beforeId?l.findIndex(x=>x.id===beforeId):-1;if(i<0)i=pedIsLast(colId)?0:l.length;
+  const from=c.col;c.col=colId;l.splice(i,0,c);pedRenum(colId,l);save();render(true);
+  const cols=pedCols(),sale=c.txid&&S.tx.find(x=>x.id===c.txid);
+  if(from!==colId&&pedIsLast(colId)&&sale&&bal(sale)>0&&can('ventas'))ask('Pedido entregado. La venta tiene un saldo de '+m(bal(sale))+'. ¿Registrar el cobro ahora?',()=>A.pay({id:sale.id}));
+}
+function pedStep(id,d){
+  const c=pedCards().find(x=>x.id===id);if(!c||!canEdit())return;
+  const l=pedList(c.col),i=l.findIndex(x=>x.id===id),j=i+d;if(j<0||j>=l.length)return;
+  if(!pedIsLast(c.col)&&pedUrg(l[i])!==pedUrg(l[j])){toast('Las tarjetas con entrega cercana siempre van arriba');return}
+  [l[i],l[j]]=[l[j],l[i]];pedRenum(c.col,l);save();render(true);
+}
 const colOrd=col=>pedCards().filter(c=>c.col===col).reduce((a,c)=>Math.max(a,c.ord||0),0)+1;
 function pedCardHtml(c){
   const k=c.cid&&cl(c.cid),name=c.client||(k&&k.name)||'',ph=phonesOf(c),od=c.due&&c.due<today(),dt=c.due===today();
@@ -1147,7 +1168,7 @@ function boardHtml(){
   const cols=pedCols(),q=nrm(PQ).trim(),last=cols.length-1;
   const hit=c=>!q||nrm([c.title,c.client,c.phone,c.note,c.resp,(c.cid&&cl(c.cid)||{}).name].join(' ')).includes(q);
   return cols.map((col,ci)=>{
-    const l=pedCards().filter(c=>c.col===col.id&&hit(c)).sort((a,b)=>ci===last?(b.ord||0)-(a.ord||0):(a.ord||0)-(b.ord||0));
+    const l=pedList(col.id).filter(hit);
     const total=l.length,lim=PSHOW[col.id]?1e9:40;
     return `<section class="pcol" data-col="${col.id}"><header><b>${esc(col.name)}</b><span>${total}</span></header>
     <div class="pcards">${l.slice(0,lim).map(pedCardHtml).join('')||'<div class="pempty">Sin tarjetas</div>'}${total>lim?`<button class="pAdd" data-a="pedshow" data-col="${col.id}">Ver ${total-lim} más</button>`:''}</div>
@@ -1258,13 +1279,14 @@ Object.assign(A,{
   pedmenu:(d,el)=>{
     const old=document.querySelector('.pmenu');if(old)old.remove();
     const r=el.getBoundingClientRect(),w=document.createElement('div');w.className='pmenu';
-    w.innerHTML=`<button data-a="pedopen" data-id="${d.id}">Abrir tarjeta</button>${canEdit()?`<button data-a="pedfecha" data-id="${d.id}">Editar las fechas</button><button data-a="pedarch" data-id="${d.id}">Archivar</button>`:''}`;
+    w.innerHTML=`<button data-a="pedopen" data-id="${d.id}">Abrir tarjeta</button>${canEdit()?`<button data-a="pedstep" data-id="${d.id}" data-d="-1">↑ Subir</button><button data-a="pedstep" data-id="${d.id}" data-d="1">↓ Bajar</button><button data-a="pedfecha" data-id="${d.id}">Editar las fechas</button><button data-a="pedarch" data-id="${d.id}">Archivar</button>`:''}`;
     document.body.appendChild(w);const bw=w.offsetWidth,bh=w.offsetHeight;
     w.style.left=Math.max(6,Math.min(innerWidth-bw-6,r.left))+'px';w.style.top=Math.max(6,Math.min(innerHeight-bh-6,r.bottom+2))+'px';
   },
   pedfecha:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;F={id:c.id,due:c.due||''};openM(fechaM)},
   pedfechaok:()=>{const c=(S.ped||[]).find(x=>x.id===F.id);if(!c)return;if(F.due)c.due=F.due;else delete c.due;save();closeM();render(true);toast('Fecha guardada')},
   pedfechano:()=>{F.due='';A.pedfechaok()},
+  pedstep:d=>pedStep(d.id,+d.d),
   pedarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;c.arch=true;save();render(true);toast('Tarjeta archivada')},
   pedunarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;delete c.arch;c.ord=colOrd(c.col);save();render(true);toast('Tarjeta restaurada')},
   pedarchs:()=>{F={};openM(archM)},
@@ -1322,7 +1344,7 @@ document.addEventListener('keydown',e=>{const el=e.target;if(el.dataset&&el.data
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='trelloFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){toast('Ese archivo no es un JSON de Trello');return}const c=parseTrello(j);if(!c.length){toast('No encontré listas ni tarjetas en el archivo');return}const r=applyImport(c);closeM();render(true);toast(r)})}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pcard');if(!c||!canEdit())return;PDRAG=c.dataset.id;try{e.dataTransfer.setData('text/plain',PDRAG);e.dataTransfer.effectAllowed='move'}catch(x){}});
 document.addEventListener('dragover',e=>{if(PDRAG&&e.target.closest&&e.target.closest('.pcol'))e.preventDefault()});
-document.addEventListener('drop',e=>{const col=PDRAG&&e.target.closest&&e.target.closest('.pcol');if(!col)return;e.preventDefault();const id=PDRAG;PDRAG=null;pedMove(id,col.dataset.col)});
+document.addEventListener('drop',e=>{const col=PDRAG&&e.target.closest&&e.target.closest('.pcol');if(!col)return;e.preventDefault();const id=PDRAG;PDRAG=null;const t=e.target.closest('.pcard');pedPlace(id,col.dataset.col,t&&t.dataset.id!==id?t.dataset.id:null)});
 document.addEventListener('dragend',()=>{PDRAG=null});
 
 /* ---------- Claves (PIN) del propietario ---------- */

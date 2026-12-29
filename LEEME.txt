@@ -132,3 +132,4 @@ v26: tablero: "+ Anade una tarjeta" abajo de cada columna con formulario compact
 v27: Pedidos estilo Trello (tablero azul, columnas oscuras, tarjetas simples), añadir tarjeta solo en línea sin ventana, la app abre en Pedidos, claves opcionales (app y propietario) en Más > Claves de seguridad.
 v28: tarjetas de Pedidos al 75%, menu ⋯ (Abrir tarjeta / Archivar), tarjetas archivadas con restaurar, color por fecha de entrega (rojo <3 dias, amarillo <7).
 v29: menu de tarjeta con 'Editar las fechas' (cambiar o quitar fecha de entrega).
+v30: Pedidos: entregas cercanas (<7 dias) suben solas al inicio de la columna; Subir/Bajar en el menu de la tarjeta; arrastrar sobre otra tarjeta la coloca en ese lugar.
