@@ -1164,6 +1164,7 @@ function pedMove(id,colId){
   const cols=pedCols(),sale=c.txid&&S.tx.find(x=>x.id===c.txid);
   if(colId===cols[cols.length-1].id&&sale&&bal(sale)>0&&can('ventas'))ask('Pedido entregado. La venta tiene un saldo de '+m(bal(sale))+'. ¿Registrar el cobro ahora?',()=>A.pay({id:sale.id}));
 }
+function fechaM(){const c=(S.ped||[]).find(x=>x.id===F.id)||{};return `<h3>Fecha de entrega</h3><p class="k">${esc(c.title||'')}</p><input type="date" data-b="due" value="${esc(F.due||'')}"><div class="btns"><button data-a="pedfechaok">Guardar</button>${F.due?'<button class="r" data-a="pedfechano">Quitar fecha</button>':''}<button class="g" data-a="close">Cancelar</button></div>`}
 function archM(){const l=pedArch();return `<h3>Tarjetas archivadas</h3>${l.length?l.map(c=>`<div class="row" style="cursor:default"><span><b>${esc(c.title)}</b><small>${esc(c.client||'')}</small></span>${canEdit()?`<button class="g" data-a="pedunarch" data-id="${c.id}">Restaurar</button>`:''}</div>`).join(''):'<p class="k">No hay tarjetas archivadas.</p>'}<div class="btns"><button class="g" data-a="close">Cerrar</button></div>`}
 function pedM(){
   const ro=!canEdit(),cols=pedCols(),isNew=!F.id,sale=F.txid&&S.tx.find(x=>x.id===F.txid),k=F.cid&&cl(F.cid),ph=phonesOf(F);
@@ -1257,10 +1258,13 @@ Object.assign(A,{
   pedmenu:(d,el)=>{
     const old=document.querySelector('.pmenu');if(old)old.remove();
     const r=el.getBoundingClientRect(),w=document.createElement('div');w.className='pmenu';
-    w.innerHTML=`<button data-a="pedopen" data-id="${d.id}">Abrir tarjeta</button>${canEdit()?`<button data-a="pedarch" data-id="${d.id}">Archivar</button>`:''}`;
+    w.innerHTML=`<button data-a="pedopen" data-id="${d.id}">Abrir tarjeta</button>${canEdit()?`<button data-a="pedfecha" data-id="${d.id}">Editar las fechas</button><button data-a="pedarch" data-id="${d.id}">Archivar</button>`:''}`;
     document.body.appendChild(w);const bw=w.offsetWidth,bh=w.offsetHeight;
     w.style.left=Math.max(6,Math.min(innerWidth-bw-6,r.left))+'px';w.style.top=Math.max(6,Math.min(innerHeight-bh-6,r.bottom+2))+'px';
   },
+  pedfecha:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;F={id:c.id,due:c.due||''};openM(fechaM)},
+  pedfechaok:()=>{const c=(S.ped||[]).find(x=>x.id===F.id);if(!c)return;if(F.due)c.due=F.due;else delete c.due;save();closeM();render(true);toast('Fecha guardada')},
+  pedfechano:()=>{F.due='';A.pedfechaok()},
   pedarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;c.arch=true;save();render(true);toast('Tarjeta archivada')},
   pedunarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;delete c.arch;c.ord=colOrd(c.col);save();render(true);toast('Tarjeta restaurada')},
   pedarchs:()=>{F={};openM(archM)},
