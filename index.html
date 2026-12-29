@@ -58,20 +58,27 @@ button:disabled{opacity:.45}
 .saleSearch button{flex:none;padding:0 12px;height:42px;font-size:14px}
 nav button{font-size:10px}nav button span{font-size:18px}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.phead button{padding:8px 12px;font-size:14px}
-.board{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding:4px 0 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.pcol{flex:1 0 150px;max-width:230px;min-width:0;background:var(--soft);border-radius:12px;padding:6px;scroll-snap-align:start}
-.pcol header{display:flex;align-items:center;gap:6px;padding:2px 2px 5px}.pcol header b{flex:1;font-size:11.5px;letter-spacing:.2px;line-height:1.2;overflow-wrap:anywhere}.pcol header span{color:var(--mute);font-size:12px}
-.pcol header button.s{padding:2px 8px;font-size:15px}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 8px;margin:5px 0;cursor:pointer}.pcard b{font-size:13px;line-height:1.25;overflow-wrap:anywhere;display:block}.pcard small{display:block;margin-top:1px;font-size:11.5px;overflow-wrap:anywhere}
-.pmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pill{font-size:11px;background:var(--soft);color:var(--ink);padding:1px 6px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.bad{background:var(--bad);color:#fff}.pill.warn{background:var(--warn);color:#fff}.pill.wa{color:var(--ok);font-weight:600}
-.pmv{display:flex;gap:5px;justify-content:flex-end;margin-top:5px}.pmv button.s{padding:1px 9px;font-size:11px}
-.pAdd{width:100%;margin-top:5px;padding:8px 6px;font-size:13px}
-@media (max-width:640px){.pcol{flex:0 0 40vw;max-width:170px}}
-.pAdd{background:transparent;color:var(--mute);text-align:left;font-weight:500;padding:7px 6px}.pAdd:hover{background:var(--card)}
-.padd{margin-top:5px}.padd textarea{font-size:13px;padding:7px;margin:0 0 5px;resize:none;border-radius:8px}
-.padd input{font-size:12px;padding:5px 6px;margin:0 0 5px;border-radius:7px;min-height:0;width:100%}.padd input[type=date]{min-height:0}
-.pgrid{display:grid;grid-template-columns:1fr;gap:0}.pgrid input{min-width:0}
-.pab{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.pab button{padding:6px 10px;font-size:12px}.pab button:first-child{flex:1 1 auto}
+.boardwrap{background:linear-gradient(160deg,#0d47a8,#06255f 70%);border-radius:14px;padding:10px 8px 6px;margin:0 -4px}
+.board{display:flex;gap:8px;overflow-x:auto;align-items:flex-start;padding:0 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.pcol{--tx:#b6c2cf;flex:1 0 150px;max-width:260px;min-width:0;background:#101204;color:var(--tx);border-radius:12px;padding:6px;scroll-snap-align:start;display:flex;flex-direction:column;max-height:calc(100vh - 215px)}
+.pcol header{display:flex;align-items:center;gap:6px;padding:6px 6px 8px;flex:none}.pcol header b{flex:1;font-size:12px;letter-spacing:.2px;line-height:1.25;color:#c7d1db;overflow-wrap:anywhere}.pcol header span{color:#8c9bab;font-size:12px}
+.pcards{overflow-y:auto;min-height:0;flex:0 1 auto;padding:0 1px}
+.pcard{position:relative;background:#22272b;color:var(--tx);border-radius:8px;padding:8px 9px;margin:0 0 6px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.4)}.pcard:hover{background:#2c333a}
+.pt{font-size:13px;line-height:1.3;overflow-wrap:anywhere;color:#c7d1db}.pc{font-size:11.5px;color:#8c9bab;margin-top:2px;overflow-wrap:anywhere}
+.pmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pmeta:empty{display:none}
+.pill{font-size:11px;background:#38414a;color:#c7d1db;padding:1px 6px;border-radius:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.bad{background:#c9372c;color:#fff}.pill.warn{background:#e2b203;color:#1d2125}.pill.wa{background:#1f845a;color:#fff;font-weight:600}
+.pmv{display:none;gap:4px;justify-content:flex-end}.pcard:hover .pmv{display:flex;position:absolute;right:4px;top:4px;background:#2c333a;padding:1px;border-radius:6px}@media (hover:none){.pmv{display:flex;margin-top:6px}}
+.pmv button{background:#38414a;color:#c7d1db;padding:0 7px;line-height:20px;height:20px;font-size:13px;border-radius:5px}
+.pempty{color:#6b7885;font-size:12px;padding:2px 6px 8px}
+.pfoot{flex:none;padding-top:2px}
+.pAdd{background:transparent;color:#9fadbc;text-align:left;font-weight:500;padding:7px 6px;width:100%;font-size:13px;border-radius:8px}.pAdd:hover{background:#22272b;color:#c7d1db}
+.padd{margin-top:2px}.padd textarea{background:#22272b;color:#c7d1db;border:0;font-size:13px;padding:8px;margin:0 0 6px;resize:none;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.4)}.padd textarea::placeholder{color:#8c9bab}
+.padd input{background:#22272b;color:#c7d1db;border:0;font-size:12px;padding:6px 7px;margin:0 0 5px;border-radius:7px;min-height:0;width:100%}.padd input::placeholder{color:#8c9bab}.padd input[type=date]{color-scheme:dark}
+.pab{display:flex;gap:6px;align-items:center}.pab .ok2{background:#579dff;color:#09326c;padding:6px 10px;font-size:12.5px;border-radius:6px}
+.pab .x{background:transparent;color:#9fadbc;padding:4px 8px;font-size:16px}
+.pico{display:flex;gap:2px;margin-left:auto}.pico button{background:transparent;color:#9fadbc;padding:3px 6px;font-size:13px;border-radius:6px}.pico button.on{background:#38414a}
+@media (max-width:640px){.pcol{flex:0 0 44vw;max-width:185px;max-height:calc(100vh - 235px)}}
+.lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
 </style>
 </head>
 <body>
@@ -107,7 +114,7 @@ const fd=d=>d.split('-').reverse().slice(0,2).join('/');
 const prod=id=>S.prods.find(p=>p.id===id);
 const cl=id=>S.cts.find(c=>c.id===id);
 const bal=t=>Math.max(0,Math.round((t.total-t.paid)*100)/100);
-let tab='inicio',more=null,P='d',MF='all',CK='c',QS='',SEL=null,F=null,MS=null,YES=null,PREV=null,RET=null,RB=null,tto;
+let tab='ped',more=null,P='d',MF='all',CK='c',QS='',SEL=null,F=null,MS=null,YES=null,PREV=null,RET=null,RB=null,tto;
 let PO=0,RF=dstr(new Date(new Date().getFullYear(),new Date().getMonth(),1)),RT=today();
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const D0=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
@@ -165,6 +172,7 @@ function ask(msg,fn){PREV=MS;YES=fn;MS=()=>`<h3>${msg}</h3><div class="btns"><bu
 /* ---------- Render ---------- */
 const TABS=[['inicio','🏠','Inicio','ventas'],['movs','🧾','Movimientos','ventas'],['ped','📋','Pedidos','ped'],['rep','📊','Reportes','ventas'],['ctos','👥','Contactos','ctos'],['mas','☰','Más','ped']];
 function render(skipM){
+  if(pinGet('app')&&!APPOK){lockView('app');return}
   {const g=gate();if(g!=='open'){gateView(g);return}}
   const vis=TABS.filter(t=>can(t[3]));
   if(tab==='prods'&&!can('prods'))tab='mas';
@@ -172,6 +180,7 @@ function render(skipM){
   $('v').style.maxWidth=tab==='ped'?'none':'';
   $('nav').innerHTML=vis
     .map(t=>`<button class="${tab===t[0]||(t[0]==='mas'&&tab==='prods')?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  if(ownProt()){$('v').innerHTML=lockHtml('own');if(MS&&!skipM)drawM();return}
   $('v').innerHTML=({inicio:vInicio,movs:vMovs,ped:vPed,rep:vRep,prods:vProds,ctos:vCtos,mas:vMas})[tab]();
   if(MS&&!skipM)drawM();
 }
@@ -224,7 +233,8 @@ function vMas(){
   if(more==='aj')return back+vAj();
   if(more==='cu')return back+vCu();
   if(more==='eq'&&!SY.team)return back+vEq();
-  return `<h1>Más</h1><div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['prods','📦 Productos'],['est','📝 Cotizaciones'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):(x[0]==='est'||x[0]==='cat')?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
+  if(more==='pins'&&!SY.team)return back+vPins();
+  return `<h1>Más</h1><div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['pins','🔐 Claves de seguridad'],['prods','📦 Productos'],['est','📝 Cotizaciones'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):(x[0]==='est'||x[0]==='cat')?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
 }
 const SY=window.SY={cfg:false,ready:false,dead:false,user:null,status:'local',pending:false,err:'',label:()=>''};
 const DEV=(()=>{try{return(!location.hostname||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))&&localStorage.getItem('gate_test')!=='1'}catch(e){return false}})();
@@ -1111,35 +1121,34 @@ const can=sec=>{const t=SY.team;return !t||sec==='ped'||!!t[sec]};
 const canEdit=()=>!SY.team||SY.team.rol==='op';
 const ROL={op:'Operario',ver:'Solo ver'};
 const phonesOf=c=>String(c.phone||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
-let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:'',due:'',client:''};
+let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:'',due:'',client:'',show:{}};
 const colOrd=col=>pedCards().filter(c=>c.col===col).reduce((a,c)=>Math.max(a,c.ord||0),0)+1;
 function pedCardHtml(c){
   const k=c.cid&&cl(c.cid),name=c.client||(k&&k.name)||'',ph=phonesOf(c),od=c.due&&c.due<today(),dt=c.due===today();
-  return `<div class="pcard" data-a="pedopen" data-id="${c.id}" ${canEdit()?'draggable="true"':''}><b>${esc(c.title)}</b>${name?`<small>${esc(name)}</small>`:''}
+  return `<div class="pcard" data-a="pedopen" data-id="${c.id}" ${canEdit()?'draggable="true"':''}><div class="pt">${esc(c.title)}</div>${name?`<div class="pc">${esc(name)}</div>`:''}
   <div class="pmeta">${c.due?`<span class="pill ${od?'bad':dt?'warn':''}">📅 ${fd(c.due)}</span>`:''}${ph.map((x,i)=>`<span class="pill wa" data-a="pedwa" data-id="${c.id}" data-i="${i}">💬 ${esc(x)}</span>`).join('')}${c.resp?`<span class="pill">👤 ${esc(c.resp)}</span>`:''}${c.txid&&S.tx.some(x=>x.id===c.txid)?'<span class="pill">🧾</span>':''}</div>
-  ${canEdit()?`<div class="pmv"><button class="s" data-a="pedmv" data-id="${c.id}" data-d="-1" aria-label="Mover a la columna anterior">◀</button><button class="s" data-a="pedmv" data-id="${c.id}" data-d="1" aria-label="Mover a la columna siguiente">▶</button></div>`:''}</div>`;
+  ${canEdit()?`<span class="pmv"><button data-a="pedmv" data-id="${c.id}" data-d="-1" aria-label="Mover a la columna anterior">‹</button><button data-a="pedmv" data-id="${c.id}" data-d="1" aria-label="Mover a la columna siguiente">›</button></span>`:''}</div>`;
 }
 function paddHtml(){
-  return `<div class="padd"><textarea data-pa="title" rows="2" placeholder="Introduce un título…" autocomplete="off">${esc(PADV.title)}</textarea>
-  <div class="pgrid"><input data-pa="phone" type="tel" placeholder="💬 WhatsApp" value="${esc(PADV.phone)}"><input data-pa="due" type="date" value="${esc(PADV.due)}" aria-label="Fecha de entrega"></div>
-  <input data-pa="client" list="padl" placeholder="👤 Cliente (opcional)" value="${esc(PADV.client)}" autocomplete="off"><datalist id="padl">${S.cts.filter(c=>c.kind==='c').slice(0,300).map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
-  <div class="pab"><button data-a="padd_ok">Añadir tarjeta</button><button class="g" data-a="padd_x" aria-label="Cancelar">✕</button><button class="g" data-a="padd_more">Más opciones</button></div></div>`;
+  const sh=PADV.show||{};
+  return `<div class="padd"><textarea data-pa="title" rows="2" placeholder="Introduce un título o pega un enlace" autocomplete="off">${esc(PADV.title)}</textarea>
+  ${sh.phone?`<input data-pa="phone" type="tel" placeholder="💬 WhatsApp (varios: separa con coma)" value="${esc(PADV.phone)}">`:''}${sh.due?`<input data-pa="due" type="date" value="${esc(PADV.due)}" aria-label="Fecha de entrega">`:''}${sh.client?`<input data-pa="client" list="padl" placeholder="👤 Cliente" value="${esc(PADV.client)}" autocomplete="off"><datalist id="padl">${S.cts.filter(c=>c.kind==='c').slice(0,300).map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>`:''}
+  <div class="pab"><button class="ok2" data-a="padd_ok">Añadir tarjeta</button><button class="x" data-a="padd_x" aria-label="Cancelar">✕</button><span class="pico"><button class="${sh.phone?'on':''}" data-a="padd_t" data-k="phone" aria-label="WhatsApp">💬</button><button class="${sh.due?'on':''}" data-a="padd_t" data-k="due" aria-label="Fecha">📅</button><button class="${sh.client?'on':''}" data-a="padd_t" data-k="client" aria-label="Cliente">👤</button></span></div></div>`;
 }
 function boardHtml(){
   const cols=pedCols(),q=nrm(PQ).trim(),last=cols.length-1;
   const hit=c=>!q||nrm([c.title,c.client,c.phone,c.note,c.resp,(c.cid&&cl(c.cid)||{}).name].join(' ')).includes(q);
   return cols.map((col,ci)=>{
-    let l=pedCards().filter(c=>c.col===col.id&&hit(c)).sort((a,b)=>ci===last?(b.ord||0)-(a.ord||0):(a.ord||0)-(b.ord||0));
-    const total=l.length,lim=PSHOW[col.id]?1e9:25;
+    const l=pedCards().filter(c=>c.col===col.id&&hit(c)).sort((a,b)=>ci===last?(b.ord||0)-(a.ord||0):(a.ord||0)-(b.ord||0));
+    const total=l.length,lim=PSHOW[col.id]?1e9:40;
     return `<section class="pcol" data-col="${col.id}"><header><b>${esc(col.name)}</b><span>${total}</span></header>
-    ${l.slice(0,lim).map(pedCardHtml).join('')||'<div class="empty" style="padding:10px 0">Sin tarjetas</div>'}
-    ${total>lim?`<button class="g" style="width:100%;margin-top:6px" data-a="pedshow" data-col="${col.id}">Ver ${total-lim} más</button>`:''}
-    ${canEdit()?(PADD===col.id?paddHtml():`<button class="pAdd" data-a="padd" data-col="${col.id}">+ Añade una tarjeta</button>`):''}</section>`}).join('');
+    <div class="pcards">${l.slice(0,lim).map(pedCardHtml).join('')||'<div class="pempty">Sin tarjetas</div>'}${total>lim?`<button class="pAdd" data-a="pedshow" data-col="${col.id}">Ver ${total-lim} más</button>`:''}</div>
+    ${canEdit()?`<div class="pfoot">${PADD===col.id?paddHtml():`<button class="pAdd" data-a="padd" data-col="${col.id}">+ Añade una tarjeta</button>`}</div>`:''}</section>`}).join('');
 }
 function vPed(){
   return `<div class="phead"><h1>Pedidos</h1>${!SY.team?`<span style="display:flex;gap:6px"><button class="g" data-a="pedimport">⇪ Importar</button><button class="g" data-a="pedcols">⚙ Columnas</button></span>`:''}</div>
   <input data-pq type="search" placeholder="Buscar pedido, cliente o número…" value="${esc(PQ)}" autocomplete="off">
-  ${!canEdit()?'<p class="k">Tu usuario es de solo lectura.</p>':''}<div class="board" id="board">${boardHtml()}</div>`;
+  ${!canEdit()?'<p class="k">Tu usuario es de solo lectura.</p>':''}<div class="boardwrap"><div class="board" id="board">${boardHtml()}</div></div>`;
 }
 function pedMove(id,colId){
   const c=pedCards().find(x=>x.id===id);if(!c||c.col===colId||!canEdit())return;
@@ -1224,14 +1233,14 @@ function inviteM(){
   return `<h3>Te invitaron a un negocio</h3><p><b>${esc(i.ownerEmail||'Alguien')}</b> te dio acceso como <b>${ROL[i.rol]}</b>.</p><p class="k">Verás: ${esc(secs)}. Solo acepta si conoces a esta persona. Mientras estés en su equipo, esta app mostrará los datos de su negocio, no los tuyos; puedes salir cuando quieras.</p><div class="btns"><button data-a="teamyes" data-id="${esc(i.id)}">Aceptar y entrar</button><button class="g" data-a="teamno" data-id="${esc(i.id)}">Ahora no</button></div>`;
 }
 Object.assign(A,{
-  padd:d=>{PADD=d.col;PADV={title:'',phone:'',due:'',client:''};render(true);setTimeout(()=>{const t=document.querySelector('[data-pa=title]');if(t){t.focus();t.scrollIntoView({block:'nearest',inline:'nearest'})}},30)},
+  padd:d=>{PADD=d.col;PADV={title:'',phone:'',due:'',client:'',show:{}};render(true);setTimeout(()=>{const t=document.querySelector('[data-pa=title]');if(t){t.focus();t.scrollIntoView({block:'nearest',inline:'nearest'})}},30)},
   padd_x:()=>{PADD=null;render(true)},
   padd_ok:()=>{
     const t=(PADV.title||'').trim();if(!t){toast('Escribe el título');return}
     const nm=nrm(PADV.client).trim(),k=nm?S.cts.find(c=>c.kind==='c'&&nrm(c.name).trim()===nm):null,col=PADD;
     (S.ped||(S.ped=[])).push({id:uid(),title:t,col,ord:colOrd(col),cid:k?k.id:'',client:k?'':(PADV.client||'').trim(),phone:(PADV.phone||'').trim()||(k&&k.phone)||'',due:/^\d{4}-\d{2}-\d{2}$/.test(PADV.due||'')?PADV.due:'',resp:'',note:'',created:Date.now()});
-    save();PADV={title:'',phone:'',due:'',client:''};render(true);setTimeout(()=>{const x=document.querySelector('[data-pa=title]');if(x)x.focus()},30)},
-  padd_more:()=>{const v=PADV,col=PADD;PADD=null;F={title:v.title||'',col,cid:'',client:v.client||'',phone:v.phone||'',due:v.due||'',resp:'',note:''};PADV={title:'',phone:'',due:'',client:''};render(true);openM(pedM)},
+    save();PADV={title:'',phone:'',due:'',client:'',show:PADV.show||{}};render(true);setTimeout(()=>{const x=document.querySelector('[data-pa=title]');if(x)x.focus()},30)},
+  padd_t:d=>{(PADV.show=PADV.show||{})[d.k]=!PADV.show[d.k];render(true);setTimeout(()=>{const x=document.querySelector('[data-pa='+d.k+']')||document.querySelector('[data-pa=title]');if(x)x.focus()},30)},
   pedimport:()=>{F={itxt:''};openM(impM)},
   pedimp_txt:()=>{const r=applyImport(parseText(F.itxt||''));closeM();render(true);toast(r)},
   pedopen:d=>{const c=pedCards().find(x=>x.id===d.id);if(!c)return;F=Object.assign({},c);openM(pedM)},
@@ -1292,6 +1301,55 @@ document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.clo
 document.addEventListener('dragover',e=>{if(PDRAG&&e.target.closest&&e.target.closest('.pcol'))e.preventDefault()});
 document.addEventListener('drop',e=>{const col=PDRAG&&e.target.closest&&e.target.closest('.pcol');if(!col)return;e.preventDefault();const id=PDRAG;PDRAG=null;pedMove(id,col.dataset.col)});
 document.addEventListener('dragend',()=>{PDRAG=null});
+
+/* ---------- Claves (PIN) del propietario ---------- */
+let APPOK=false,OWNOK=false,HID=0,PINQ=null,PINFAIL=0,PINWAIT=0;
+const pinGet=k=>{try{return JSON.parse(localStorage.getItem('negocio_pin_'+k))}catch(e){return null}};
+const pinPut=(k,v)=>{try{v?localStorage.setItem('negocio_pin_'+k,JSON.stringify(v)):localStorage.removeItem('negocio_pin_'+k)}catch(e){}};
+async function pinHash(salt,pin){const t=salt+':'+pin;try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}
+async function pinMake(pin){const salt=uid()+uid();return{salt,hash:await pinHash(salt,pin)}}
+async function pinOk(k,pin){const p=pinGet(k);return !!p&&(await pinHash(p.salt,String(pin||'')))===p.hash}
+const ownProt=()=>!SY.team&&!!pinGet('own')&&!OWNOK&&(tab==='inicio'||tab==='rep'||(tab==='mas'&&['aj','eq','bk','pins'].includes(more)));
+const lockHtml=k=>`<div class="lock"><div style="font-size:44px">🔐</div><h2 style="margin:8px 0 2px">${k==='app'?'Clave de la app':'Clave de propietario'}</h2><p class="k">${k==='app'?'Escribe tu clave para abrir Mi Negocio.':'Esta sección está protegida.'}</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" data-pin="${k}"><div class="bad" id="pinerr" style="min-height:22px"></div>
+  <button class="big" style="max-width:220px" data-a="pinenter" data-k="${k}">Entrar</button>${k==='app'?'<p><button class="r" data-a="pinforgot">Olvidé mi clave</button></p>':''}</div>`;
+function lockView(k){$('nav').innerHTML='';$('m').innerHTML='';MS=null;$('v').innerHTML=lockHtml(k);const i=$('pin');if(i)setTimeout(()=>i.focus(),50)}
+function pinMsg(id,t){const e=$(id);if(e)e.textContent=t}
+async function pinCheck(k,val,errId){
+  if(Date.now()<PINWAIT){pinMsg(errId,'Demasiados intentos. Espera '+Math.ceil((PINWAIT-Date.now())/1000)+' s.');return false}
+  const ok=await pinOk(k,val);
+  if(ok){PINFAIL=0;return true}
+  PINFAIL++;if(PINFAIL>=5){PINFAIL=0;PINWAIT=Date.now()+30000;pinMsg(errId,'Demasiados intentos. Espera 30 s.')}else pinMsg(errId,'Clave incorrecta');
+  return false;
+}
+const pinInput=(label,key,val)=>`<label>${label}</label><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" data-b="${key}" value="${esc(val)}" placeholder="4 a 8 números">`;
+function pinsetM(){const has=!!pinGet(F.pk);
+  return `<h3>${has?'Cambiar':'Crear'} ${F.pk==='app'?'clave de la app':'clave de propietario'}</h3>${has?pinInput('Clave actual','cur',F.cur):''}${pinInput('Clave nueva (4 a 8 números)','n1',F.n1)}${pinInput('Repite la clave nueva','n2',F.n2)}<div class="bad" id="pinerr2" style="min-height:20px"></div><div class="btns"><button data-a="pinsave">Guardar</button><button class="g" data-a="close">Cancelar</button></div>`}
+function pinrmM(){return `<h3>Quitar ${F.pk==='app'?'la clave de la app':'la clave de propietario'}</h3>${pinInput('Clave actual','cur',F.cur)}<div class="bad" id="pinerr2" style="min-height:20px"></div><div class="btns"><button class="alt" data-a="pinrmok">Quitar clave</button><button class="g" data-a="close">Cancelar</button></div>`}
+function pinqM(){return `<h3>Clave de propietario</h3><p class="k">Confírmala para guardar este cambio de acceso.</p>${pinInput('Clave','cur',F.cur)}<div class="bad" id="pinerr2" style="min-height:20px"></div><div class="btns"><button data-a="pinq_ok">Confirmar</button><button class="g" data-a="close">Cancelar</button></div>`}
+function vPins(){
+  const row=(k,t,d)=>`<div class="card"><div class="row" style="cursor:default"><span><b>${t}</b><small>${d}</small></span><b class="${pinGet(k)?'ok':''}">${pinGet(k)?'Activada':'Sin clave'}</b></div><div class="btns"><button class="g" data-a="pinset" data-k="${k}">${pinGet(k)?'Cambiar':'Crear clave'}</button>${pinGet(k)?`<button class="r" data-a="pinrm" data-k="${k}">Quitar</button>`:''}</div></div>`;
+  return `<h1>Claves de seguridad</h1><p class="k">Se guardan solo en este aparato. Sirven para que otra persona que use tu celular o tu computador no vea tu información. No reemplazan la cuenta de Google.</p>
+  ${row('app','Clave de la app','Se pide al abrir la app y al volver después de 5 minutos fuera.')}
+  ${row('own','Clave de propietario','Se pide para entrar a Inicio, Reportes, Ajustes, Equipo y Respaldo, y siempre que cambies el acceso del equipo.')}`;
+}
+function pinOwn(fn){if(!pinGet('own')){fn();return}PINQ=fn;F={cur:''};openM(pinqM)}
+Object.assign(A,{
+  pinenter:async d=>{const v=($('pin')||{}).value||'';if(await pinCheck(d.k,v,'pinerr')){if(d.k==='app')APPOK=true;else OWNOK=true;render()}else{const i=$('pin');if(i){i.value='';i.focus()}}},
+  pinforgot:()=>{const g=GUEST&&!SY.user;ask(g?'Si olvidaste la clave se borrarán los datos de este aparato y NO se podrán recuperar (no usas cuenta). ¿Continuar?':'Si olvidaste la clave se cerrará la sesión y se borrarán los datos de este aparato; siguen guardados en tu cuenta de Google y podrás entrar de nuevo. ¿Continuar?',()=>{pinPut('app',null);pinPut('own',null);APPOK=false;OWNOK=false;if(SY.user&&SY.logout)SY.logout();else{APP.reset();}render()})},
+  pinset:d=>{F={pk:d.k,cur:'',n1:'',n2:''};openM(pinsetM)},
+  pinsave:async()=>{
+    const k=F.pk;if(pinGet(k)&&!(await pinCheck(k,F.cur,'pinerr2')))return;
+    if(!/^\d{4,8}$/.test(F.n1||'')){pinMsg('pinerr2','La clave nueva debe tener de 4 a 8 números');return}
+    if(F.n1!==F.n2){pinMsg('pinerr2','Las dos claves no coinciden');return}
+    pinPut(k,await pinMake(F.n1));if(k==='app')APPOK=true;else OWNOK=true;closeM();render(true);toast('Clave guardada')},
+  pinrm:d=>{F={pk:d.k,cur:''};openM(pinrmM)},
+  pinrmok:async()=>{const k=F.pk;if(!(await pinCheck(k,F.cur,'pinerr2')))return;pinPut(k,null);closeM();render(true);toast('Clave quitada')},
+  pinq_ok:async()=>{if(!(await pinCheck('own',F.cur,'pinerr2')))return;const f=PINQ;PINQ=null;OWNOK=true;closeM();if(f)f()},
+});
+{const e1=A.eqsave,e2=A.eqdel;A.eqsave=()=>pinOwn(e1);A.eqdel=()=>pinOwn(e2)}
+document.addEventListener('keydown',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.pin&&e.key==='Enter'){e.preventDefault();A.pinenter({k:el.dataset.pin})}if(el&&el.dataset&&el.dataset.b==='cur'&&MS&&(MS===pinqM||MS===pinrmM)&&e.key==='Enter'){e.preventDefault();MS===pinqM?A.pinq_ok():A.pinrmok()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HID=Date.now()}else if(HID&&Date.now()-HID>5*60e3){HID=0;if(pinGet('app'))APPOK=false;OWNOK=false;render()}});
 
 let _pend=false;
 const isTyping=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
