@@ -153,3 +153,4 @@ v47: cotizacion: Seleccionar cliente, editar cliente, + Nuevo; forma de pago en 
 v48: cotizacion: al elegir cliente se llenan nombre y NIT editables solo para la cotizacion; entrega y forma de pago en una fila; campos mas pequenos.
 v49: buscador de cliente en el panel de cotizaciones.
 v50: Nota -> Observaciones en cotizaciones.
+v51: en PC, Nueva cotizacion se hace en el panel (sin ventana): cliente, items, catalogo, calculadora de costos.
