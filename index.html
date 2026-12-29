@@ -90,6 +90,7 @@ nav button{font-size:9.5px;padding:8px 0;letter-spacing:-.2px}nav button span{fo
 .calcbox{display:none;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;background:var(--soft)}
 @media (min-width:900px){.calcbox{display:block}.sh{max-width:760px}}
 .cmg{margin:4px 0}.cmg summary{font-size:11.5px;color:var(--mute);cursor:pointer;list-style:none;opacity:.8}.cmg summary::-webkit-details-marker{display:none}.cmg[open] summary{opacity:1}
+.calcbox summary{cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}.calcbox summary::-webkit-details-marker{display:none}.calcbox summary::after{content:'▸';margin-left:auto;opacity:.7}.calcbox[open] summary::after{content:'▾'}.calcbox[open] summary{margin-bottom:6px}
 .calcbox h4{margin:0 0 4px}.cl{display:grid;grid-template-columns:118px 1fr 60px 92px 84px auto;gap:5px;align-items:center;margin-bottom:5px}.cl input,.cl select{margin:0;padding:6px 7px;font-size:13px;min-height:0}.cl b{text-align:right;font-size:13px}.cl button{padding:3px 8px}
 .cqk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.cqk button{padding:5px 9px;font-size:12.5px}
 .ctotbox{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.ctotbox .row{padding:3px 0;min-height:0}
@@ -606,6 +607,8 @@ document.addEventListener('drop',e=>{
   if(!(MS===saleM&&F&&F.kind==='sale'&&!F.editId)){if(MS===saleM){toast('Cierra la ventana actual para importar el PDF como venta nueva');return}newCart('sale','');openM(saleM)}
   importQuote(f);
 });
+let CALCOPEN=false;
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('calcbox'))CALCOPEN=t.open},true);
 const CALC_T=['Papel','Impresión','Materiales','Mano de obra','Instalación','Otro'];
 const panelQ=()=>(typeof MS!=='undefined'&&!MS&&tab==='est')?S.est.find(x=>x.id===ESEL):null;
 const calcOf=()=>{const q=panelQ();if(q)return q.calc||(q.calc={mg:'150',lines:[]});return F.calc||(F.calc={mg:'150',lines:[]})};
@@ -616,12 +619,12 @@ function calcTot(){const c=calcOf(),cost=calcCost(),mg=+c.mg||0,price=cost*(1+mg
   return `<div class="ctotbox">${by.map(x=>`<div class="row" style="cursor:default"><span>${x[0]}</span><span>${m(x[1])}</span></div>`).join('')}<div class="row" style="cursor:default"><b>Costo total</b><b>${m(cost)}</b></div><div class="row" style="cursor:default"><span>Precio de venta sugerido</span><b>${m(price)}</b></div><div class="row" style="cursor:default"><span>Ganancia</span><b class="ok">${m(price-cost)}</b></div></div>`}
 function calcHtml(){
   const c=calcOf();
-  return `<div class="calcbox"><h4>🧮 Calculadora de costos</h4><p class="k" style="margin:0 0 4px">Calcula cuánto te cuesta el trabajo. Todas las líneas se suman; si una no va, bórrala con ✕. Marca ☑ las que quieras pasar a la cotización.</p>
+  return `<details class="calcbox" ${CALCOPEN?'open':''}><summary>🧮 Calculadora de costos</summary><p class="k" style="margin:0 0 4px">Calcula cuánto te cuesta el trabajo. Todas las líneas se suman; si una no va, bórrala con ✕. Marca ☑ las que quieras pasar a la cotización.</p>
   ${c.lines.map((l,i)=>`<div class="cl"><select data-cc="t" data-i="${i}">${CALC_T.map(t=>`<option ${l.t===t?'selected':''}>${t}</option>`).join('')}</select><input data-cc="d" data-i="${i}" value="${esc(l.d)}" placeholder="Descripción"><input data-cc="q" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.q)}" placeholder="Cant."><input data-cc="u" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.u)}" placeholder="Costo c/u"><b id="cs${i}">${m(calcSub(l))}</b><span><input type="checkbox" data-cc="on" data-i="${i}" ${l.on?'checked':''} title="Pasar a la cotización" style="width:auto;margin:0 6px 0 0"><button class="r" data-a="calcdel" data-i="${i}" aria-label="Borrar línea">✕</button></span></div>`).join('')}
   <div class="cqk">${CALC_T.map(t=>`<button class="g" data-a="calcadd" data-t="${t}">+ ${t}</button>`).join('')}</div>
   <details class="cmg"><summary>⚙ Margen</summary><label>Margen de ganancia (%)</label><input data-cc="mg" type="number" inputmode="decimal" value="${esc(c.mg)}" style="max-width:110px"></details>
   <div id="calctot">${calcTot()}</div>
-  <div class="btns"><button data-a="calcapply" ${c.lines.some(l=>l.on)?'':'disabled'}>Pasar a la cotización</button></div></div>`}
+  <div class="btns"><button data-a="calcapply" ${c.lines.some(l=>l.on)?'':'disabled'}>Pasar a la cotización</button></div></details>`}
 function saleM(){
   const est=F.kind==='est';
   return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?csel('c','Cliente')+'<div class="grid"><div>'+inp('Nombre en la cotización','qname','text','Nombre del cliente')+'</div><div>'+inp('NIT o cédula','qnit','text','Opcional')+'</div></div>':''}${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}

@@ -155,3 +155,4 @@ v49: buscador de cliente en el panel de cotizaciones.
 v50: Nota -> Observaciones en cotizaciones.
 v51: en PC, Nueva cotizacion se hace en el panel (sin ventana): cliente, items, catalogo, calculadora de costos.
 v52: tiempo de entrega solo numero; en la cotizacion sale 'N dias'.
+v53: calculadora de costos plegable (barra con el nombre).
