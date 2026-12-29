@@ -99,8 +99,8 @@ nav button{font-size:9.5px;padding:8px 0;letter-spacing:-.2px}nav button span{fo
 .epc{margin:8px 0;padding:7px 10px;background:var(--soft);border-radius:8px;font-size:13px}
 .eit{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.eit th{text-align:left;font-size:11.5px;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}.eit td{padding:6px;border-bottom:1px solid var(--line)}.eit th:nth-child(n+2),.eit td:nth-child(n+2){text-align:right;white-space:nowrap}
 .eto{margin:8px 0 4px auto;max-width:260px}.eto div{display:flex;justify-content:space-between;padding:2px 0}.eto .g2{font-weight:700;font-size:15px;border-top:1px solid var(--line);margin-top:3px;padding-top:5px}
-.epn{font-size:12.5px;color:var(--mute);margin:3px 0}.epb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.epb button{padding:7px 12px;font-size:13px;min-height:0}.epb button.sale{background:var(--ok);color:#fff;flex:1;padding:11px;font-size:15px}
-.epf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.eit td input{margin:0;padding:5px 7px;font-size:13px}.eit td input[type=number]{text-align:right}.eto input{margin:0;padding:4px 7px}.epb button.wa{background:#1f845a;color:#fff}.epw label{margin-top:4px}
+.epn{font-size:12.5px;color:var(--mute);margin:3px 0}.epb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.epb button{padding:7px 12px;font-size:13px;min-height:0}.epb button.sale{background:var(--ok);color:var(--onpri);flex:1;padding:11px;font-size:15px}
+.epf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.eit td textarea{margin:0;padding:5px 7px;font-size:13px;resize:none;overflow:hidden;min-height:0;line-height:1.3;display:block}.eit td input{margin:0;padding:5px 7px;font-size:13px}.eit td input[type=number]{text-align:right}.eto input{margin:0;padding:4px 7px}.epb button.wa{background:#1f845a;color:#fff}.epw label{margin-top:4px}
 .pdfdrag{text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;border:2px dashed var(--pri);border-radius:12px;padding:12px 14px;background:var(--soft);cursor:grab;user-select:none}.pdfdrag:active{cursor:grabbing}.pdfdrag small{display:block}
 .lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
 @media (min-width:900px){body{font-size:14px}main{max-width:720px;padding:14px}h1{font-size:19px}h2{font-size:15px;margin:14px 0 6px}h3{font-size:17px}.card{padding:10px 12px;border-radius:11px;margin-bottom:9px}.v{font-size:21px}input,select,textarea{padding:7px 9px;font-size:14px;margin:3px 0 6px;border-radius:8px}input[type=date]{min-height:36px}button,.btn{padding:8px 13px;font-size:14px;border-radius:8px}.big{padding:12px;font-size:15px}.row{padding:7px 0;font-size:13.5px}.row small{font-size:12px}.chip{padding:5px 11px;font-size:13px}.chips{margin:7px 0}.k,small{font-size:12px}.sh{padding:14px 14px 16px}}
@@ -207,6 +207,7 @@ function render(skipM){
     .map(t=>`<button class="${tab===t[0]||(t[0]==='mas'&&tab==='prods')?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
   if(ownProt()){$('v').innerHTML=lockHtml('own');if(MS&&!skipM)drawM();return}
   $('v').innerHTML=({inicio:vInicio,movs:vMovs,ped:vPed,rep:vRep,prods:vProds,ctos:vCtos,est:vEst,mas:vMas})[tab]();
+  if(tab==='est')document.querySelectorAll('.eit textarea').forEach(autoGrow);
   if(MS&&!skipM)drawM();
 }
 function rowTx(t){
@@ -321,11 +322,12 @@ const wideScr=()=>window.matchMedia&&matchMedia('(min-width:900px)').matches;
 const estTot=e=>{e.total=Math.max(0,sum(e.items,i=>(+i.qty||0)*(+i.price||0))-(+e.disc||0))};
 const estEdit=e=>`<div class="ep"><div class="eph"><div><h2 style="margin:0">Cotización N.º ${e.num||'—'}</h2><span class="k">${fdl(e.date)}</span></div><b class="ept" id="eptot">${m(e.total)}</b></div>
   ${cl(e.cid)?`<div class="epc"><b>${esc(cl(e.cid).name)}</b>${cl(e.cid).nit?' · NIT '+esc(cl(e.cid).nit):''}${cl(e.cid).phone?' · '+esc(cl(e.cid).phone):''}</div>`:`<div class="epf"><div><label>Cliente</label><input data-ee="cname" value="${esc((e.ov&&e.ov.cname)||'')}" placeholder="Nombre del cliente"></div><div><label>NIT o cédula</label><input data-ee="cnit" value="${esc((e.ov&&e.ov.cnit)||'')}" placeholder="Opcional"></div></div>`}
-  <table class="eit"><thead><tr><th>Descripción</th><th style="width:64px">Cant.</th><th style="width:104px">Precio</th><th style="width:100px">Total</th><th style="width:26px"></th></tr></thead><tbody>${e.items.map((i,n)=>`<tr><td><input data-ee="name" data-i="${n}" value="${esc(i.name)}" placeholder="Descripción"></td><td><input data-ee="qty" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.qty)}"></td><td><input data-ee="price" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.price)}"></td><td id="eit${n}">${m((+i.qty||0)*(+i.price||0))}</td><td><button class="r" data-a="estrmi" data-i="${n}" aria-label="Quitar ítem">✕</button></td></tr>`).join('')}</tbody></table>
+  <table class="eit"><thead><tr><th>Descripción</th><th style="width:64px">Cant.</th><th style="width:104px">Precio</th><th style="width:100px">Total</th><th style="width:26px"></th></tr></thead><tbody>${e.items.map((i,n)=>`<tr><td><textarea data-ee="name" data-i="${n}" rows="1" placeholder="Descripción">${esc(i.name)}</textarea></td><td><input data-ee="qty" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.qty)}"></td><td><input data-ee="price" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.price)}"></td><td id="eit${n}">${m((+i.qty||0)*(+i.price||0))}</td><td><button class="r" data-a="estrmi" data-i="${n}" aria-label="Quitar ítem">✕</button></td></tr>`).join('')}</tbody></table>
   <div class="epb"><button class="g" data-a="estaddi">+ Añadir ítem</button></div>
   <div class="eto"><div><span>Descuento</span><input data-ee="disc" type="number" inputmode="decimal" value="${esc(e.disc||'')}" placeholder="0" style="width:110px;text-align:right"></div><div class="g2"><span>Total</span><span id="eptot2">${m(e.total)}</span></div></div>
   <div class="epf"><div><label>Tiempo de entrega</label><input data-ee="deliv" value="${esc(e.deliv||'')}" placeholder="Ej. 5 días hábiles"></div><div><label>Forma de pago</label><input data-ee="payt" value="${esc(e.payt==null?'':e.payt)}" placeholder="${esc(DEF_PAYT)}"></div></div>
   <label>Nota</label><input data-ee="note" value="${esc(e.note||'')}" placeholder="Ej. válida 15 días">`;
+const autoGrow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};
 function estPanel(e){
   const ped=(S.ped||[]).some(x=>x.estid===e.id);
   return estEdit(e)+`<div class="epb"><button class="sale" data-a="est2sale" data-id="${e.id}">✅ Convertir en venta</button></div>
@@ -1434,7 +1436,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.data
   const t=$('calctot');if(t)t.innerHTML=calcTot();const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!c.lines.some(l=>l.on)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cc==='on'&&F&&F.kind==='est'){const l=calcOf().lines[+el.dataset.i];if(l)l.on=el.checked;const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!calcOf().lines.some(x=>x.on)}});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ee)return;const q=S.est.find(x=>x.id===ESEL);if(!q)return;const k=el.dataset.ee;
-  if(k==='name'||k==='qty'||k==='price'){const it=q.items[+el.dataset.i];if(!it)return;it[k]=k==='name'?el.value:el.value===''?'':+el.value;const c=$('eit'+el.dataset.i);if(c)c.textContent=m((+it.qty||0)*(+it.price||0))}
+  if(k==='name'||k==='qty'||k==='price'){const it=q.items[+el.dataset.i];if(!it)return;if(k==='name')autoGrow(el);it[k]=k==='name'?el.value:el.value===''?'':+el.value;const c=$('eit'+el.dataset.i);if(c)c.textContent=m((+it.qty||0)*(+it.price||0))}
   else if(k==='disc')q.disc=+el.value||0;else if(k==='cname'||k==='cnit'){q.ov=q.ov||{};q.ov[k]=el.value}else q[k]=el.value;
   estTot(q);const t1=$('eptot'),t2=$('eptot2');if(t1)t1.textContent=m(q.total);if(t2)t2.textContent=m(q.total);
   clearTimeout(window._est);window._est=setTimeout(()=>{save()},500)});
