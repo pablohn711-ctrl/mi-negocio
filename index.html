@@ -327,7 +327,9 @@ function payParse(e){if(e.pa!==undefined)return;const t=e.payt;
   if(t===undefined||t===''||t===DEF_PAYT){e.pa='50';e.pc='50';e.pcr='';return}
   const a=/(\d+(?:[.,]\d+)?)\s*%\s*anticipado/i.exec(t),c=/(\d+(?:[.,]\d+)?)\s*%\s*contraentrega/i.exec(t),cr=/cr[eé]dito\s+a\s+(.+)$/i.exec(t);
   if(a||c||cr){e.pa=a?a[1]:'';e.pc=c?c[1]:'';e.pcr=cr?cr[1]:''}else{e.pa='';e.pc='';e.pcr=t}}
-const pay3=(att,o)=>`<div class="pay3"><div><label>Tiempo de entrega</label><input ${att}="deliv" value="${esc(o.deliv||'')}" placeholder="Ej. 5 días hábiles"></div><div><label>% anticipado</label><input ${att}="pa" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pa)}" placeholder="50"></div><div><label>% contraentrega</label><input ${att}="pc" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pc)}" placeholder="50"></div><div><label>Crédito a (tiempo)</label><input ${att}="pcr" value="${esc(o.pcr)}" placeholder="Ej. 30 días"></div></div>`;
+const delivTxt=v=>{v=String(v==null?'':v).trim();return /^\d+([.,]\d+)?$/.test(v)?v+(+v.replace(',','.')===1?' día':' días'):v};
+const delivNum=v=>{const x=/^\s*(\d+(?:[.,]\d+)?)/.exec(String(v==null?'':v));return x?x[1]:''};
+const pay3=(att,o)=>`<div class="pay3"><div><label>Entrega (días)</label><input ${att}="deliv" type="number" min="0" inputmode="numeric" value="${esc(delivNum(o.deliv))}" placeholder="Ej. 3"></div><div><label>% anticipado</label><input ${att}="pa" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pa)}" placeholder="50"></div><div><label>% contraentrega</label><input ${att}="pc" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pc)}" placeholder="50"></div><div><label>Crédito a (tiempo)</label><input ${att}="pcr" value="${esc(o.pcr)}" placeholder="Ej. 30 días"></div></div>`;
 const estTot=e=>{e.total=Math.max(0,sum(e.items,i=>(+i.qty||0)*(+i.price||0))-(+e.disc||0))};
 const estCli=e=>{const c=cl(e.cid)||{},o=e.ov||{};return{name:o.cname!=null&&o.cname!==''?o.cname:(c.name||''),nit:'cnit' in o?(o.cnit||''):(c.nit||'')}};
 const estEdit=e=>{const cn=estCli(e);if(e.pa===undefined){payParse(e);if(e.payt===undefined||(e.payt===''&&!e.paytSet))e.payt=payText(e.pa,e.pc,e.pcr);save()}return `<div class="ep"><div class="eph"><div><h2 style="margin:0">Cotización N.º ${e.num||'—'}</h2><span class="k">${fdl(e.date)}</span></div><b class="ept" id="eptot">${m(e.total)}</b></div>
@@ -358,7 +360,7 @@ function estText(e){
   e.items.forEach(i=>L.push('• '+i.name+' x'+i.qty+' — '+m((+i.qty||0)*(+i.price||0))));
   if(e.disc)L.push('Descuento: −'+m(e.disc));
   L.push('','*Total: '+m(e.total)+'*');
-  if(e.deliv)L.push('Tiempo de entrega: '+e.deliv);if(e.payt)L.push('Forma de pago: '+e.payt);if(e.note)L.push(e.note);
+  if(e.deliv)L.push('Tiempo de entrega: '+delivTxt(e.deliv));if(e.payt)L.push('Forma de pago: '+e.payt);if(e.note)L.push(e.note);
   return L.join('\n');
 }
 function vEst(){
@@ -817,7 +819,7 @@ function drawA4(p,d,B,logo){
   row('TOTAL',m(d.total),1,13,P_PRI);
   if(d.paid!=null){row('Pagado',m(d.paid));const bl=Math.max(0,d.total-d.paid);if(bl>0.004)row('Saldo pendiente',m(bl),1,10.5,P_RED)}
   if(d.pays.length){y+=8;p.t(M,y,'Pagos registrados',9,1,'l',P_GR);y+=14;for(const q of d.pays){p.t(M,y,fdl(q.date)+'   '+(q.method||'')+'   '+m(q.amt),9.5,0,'l',P_INK);y+=13}}
-  if(d.kind==='est'){for(const [k,v] of [['Tiempo de entrega',d.deliv],['Forma de pago',d.payt]])if(v){y+=8;for(const l of p.wrap(k+': '+v,9.5,0,R-M)){p.t(M,y,l,9.5,1,'l',P_INK);y+=12}}}
+  if(d.kind==='est'){for(const [k,v] of [['Tiempo de entrega',delivTxt(d.deliv)],['Forma de pago',d.payt]])if(v){y+=8;for(const l of p.wrap(k+': '+v,9.5,0,R-M)){p.t(M,y,l,9.5,1,'l',P_INK);y+=12}}}
   if(d.note){y+=8;for(const l of p.wrap((d.kind==='est'?'Observaciones: ':'Nota: ')+d.note,9.5,0,R-M)){p.t(M,y,l,9.5,0,'l',P_GR);y+=12}}
   if(inv){
     if(y+110>H-M){p.page();y=M}
@@ -865,7 +867,7 @@ function drawT(p,d,B,logo){
   row('TOTAL',m(d.total),1,11.5,P_PRI);
   if(d.paid!=null){row('Pagado',m(d.paid));const bl=Math.max(0,d.total-d.paid);if(bl>0.004)row('Saldo pendiente',m(bl),1,9.5,P_RED)}
   if(d.pays.length){y+=4;for(const q of d.pays){p.t(M,y,fdl(q.date)+' '+(q.method||''),8,0,'l',P_GR);p.t(W-M,y,m(q.amt),8,0,'r',P_GR);y+=10}}
-  if(d.kind==='est'){for(const [k,v] of [['Entrega',d.deliv],['Pago',d.payt]])if(v){y+=4;for(const l of p.wrap(k+': '+v,8,0,cw)){p.t(M,y,l,8,1,'l',P_INK);y+=10}}}
+  if(d.kind==='est'){for(const [k,v] of [['Entrega',delivTxt(d.deliv)],['Pago',d.payt]])if(v){y+=4;for(const l of p.wrap(k+': '+v,8,0,cw)){p.t(M,y,l,8,1,'l',P_INK);y+=10}}}
   if(d.note){y+=4;for(const l of p.wrap(d.note,8,0,cw)){p.t(M,y,l,8,0,'l',P_GR);y+=10}}
   if(d.inv){y+=6;for(const l of p.wrap('Son: '+d.words,8,1,cw)){p.t(M,y,l,8,1,'l',P_INK);y+=10}
     if(B.legal){y+=3;for(const l of p.wrap(B.legal,6.5,0,cw)){p.t(M,y,l,6.5,0,'l',P_GR);y+=8}}
