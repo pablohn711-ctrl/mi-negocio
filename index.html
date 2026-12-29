@@ -1153,7 +1153,7 @@ function pedStep(id,d){
 const colOrd=col=>pedCards().filter(c=>c.col===col).reduce((a,c)=>Math.max(a,c.ord||0),0)+1;
 function pedCardHtml(c){
   const k=c.cid&&cl(c.cid),name=c.client||(k&&k.name)||'',ph=phonesOf(c),od=c.due&&c.due<today(),dt=c.due===today();
-  const cols=pedCols(),done=c.col===cols[cols.length-1].id,dd=c.due&&!done?dueDays(c.due):null,tone=dd===null?'':dd<=3?' c-red':dd<7?' c-yel':'';
+  const cols=pedCols(),done=c.col===cols[cols.length-1].id,dd=c.due&&!done?dueDays(c.due):null,tone=dd===null?'':dd<=3?' c-red':dd<=7?' c-yel':'';
   return `<div class="pcard${tone}" data-a="pedopen" data-id="${c.id}" ${canEdit()?'draggable="true"':''}><button class="pdots" data-a="pedmenu" data-id="${c.id}" aria-label="Opciones de la tarjeta">⋯</button><div class="pt">${esc(c.title)}</div>${name?`<div class="pc">${esc(name)}</div>`:''}
   <div class="pmeta">${c.due?`<span class="pill">📅 ${fd(c.due)}</span>`:''}${ph.map((x,i)=>`<span class="pill wa" data-a="pedwa" data-id="${c.id}" data-i="${i}">💬 ${esc(x)}</span>`).join('')}${c.resp?`<span class="pill">👤 ${esc(c.resp)}</span>`:''}${c.txid&&S.tx.some(x=>x.id===c.txid)?'<span class="pill">🧾</span>':''}</div>
   ${canEdit()?`<span class="pmv"><button data-a="pedmv" data-id="${c.id}" data-d="-1" aria-label="Mover a la columna anterior">‹</button><button data-a="pedmv" data-id="${c.id}" data-d="1" aria-label="Mover a la columna siguiente">›</button></span>`:''}</div>`;
