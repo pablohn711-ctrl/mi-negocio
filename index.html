@@ -100,7 +100,7 @@ nav button{font-size:9.5px;padding:8px 0;letter-spacing:-.2px}nav button span{fo
 .eto{margin:8px 0 4px auto;max-width:260px}.eto div{display:flex;justify-content:space-between;padding:2px 0}.eto .g2{font-weight:700;font-size:15px;border-top:1px solid var(--line);margin-top:3px;padding-top:5px}
 .epn{font-size:12.5px;color:var(--mute);margin:3px 0}.epb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.epb button{padding:7px 12px;font-size:13px;min-height:0}.epb button.sale{background:var(--ok);color:#fff;flex:1;padding:11px;font-size:15px}
 .epf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.eit td input{margin:0;padding:5px 7px;font-size:13px}.eit td input[type=number]{text-align:right}.eto input{margin:0;padding:4px 7px}.epb button.wa{background:#1f845a;color:#fff}.epw label{margin-top:4px}
-.pdfdrag{display:flex;align-items:center;gap:12px;border:2px dashed var(--pri);border-radius:12px;padding:12px 14px;background:var(--soft);cursor:grab;user-select:none}.pdfdrag:active{cursor:grabbing}.pdfdrag small{display:block}
+.pdfdrag{text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px;border:2px dashed var(--pri);border-radius:12px;padding:12px 14px;background:var(--soft);cursor:grab;user-select:none}.pdfdrag:active{cursor:grabbing}.pdfdrag small{display:block}
 .lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
 @media (min-width:900px){body{font-size:14px}main{max-width:720px;padding:14px}h1{font-size:19px}h2{font-size:15px;margin:14px 0 6px}h3{font-size:17px}.card{padding:10px 12px;border-radius:11px;margin-bottom:9px}.v{font-size:21px}input,select,textarea{padding:7px 9px;font-size:14px;margin:3px 0 6px;border-radius:8px}input[type=date]{min-height:36px}button,.btn{padding:8px 13px;font-size:14px;border-radius:8px}.big{padding:12px;font-size:15px}.row{padding:7px 0;font-size:13.5px}.row small{font-size:12px}.chip{padding:5px 11px;font-size:13px}.chips{margin:7px 0}.k,small{font-size:12px}.sh{padding:14px 14px 16px}}
 </style>
@@ -331,10 +331,10 @@ function estPanel(e){
   <div class="epb"><button class="g" data-a="estpdf" data-id="${e.id}">⬇ PDF</button><button class="wa" data-a="estwa" data-id="${e.id}">💬 WhatsApp</button><button class="g" data-a="estcopy" data-id="${e.id}">⧉ Copiar texto</button><button class="g" data-a="estd" data-id="${e.id}">✎ Datos del PDF</button>${ped?'':`<button class="g" data-a="pedfromest" data-id="${e.id}">📋 Crear pedido</button>`}<button class="r" data-a="delest" data-id="${e.id}">🗑</button></div></div>`;
 }
 let WAID=null;
-function waM(){const e=S.est.find(x=>x.id===WAID);if(!e)return '<p>No se encontró la cotización.</p>';const c=cl(e.cid);
+function waM(){const e=S.est.find(x=>x.id===WAID);if(!e)return '<p>No se encontró la cotización.</p>';let pf=null;try{pf=estPdfGet(e.id)}catch(x){}const c=cl(e.cid);
   return `<h3>Enviar por WhatsApp</h3><p class="k">${c?esc(c.name)+' · ':''}Cotización N.º ${e.num||''} · ${m(e.total)}</p>
   <h4>1. Abre el chat</h4><div class="btns" style="margin-top:4px"><button class="wa" data-a="estwaopen" data-id="${e.id}">💬 Abrir WhatsApp con el resumen</button></div>
-  <h4>2. Arrastra el PDF al chat</h4><div class="pdfdrag" draggable="true" data-id="${e.id}" title="Arrástralo a WhatsApp, a una carpeta o a cualquier aplicación"><span style="font-size:30px">📄</span><span><b>Cotización N.º ${e.num||''}.pdf</b><small>Mantén presionado y arrastra a cualquier aplicación</small></span></div>
+  <h4>2. Arrastra el PDF al chat</h4><a class="pdfdrag" draggable="true" data-id="${e.id}" href="${pf?pf.url:'#'}" download="${pf?esc(pf.name):'cotizacion.pdf'}" title="Arrástralo a WhatsApp, a una carpeta o a cualquier aplicación"><span style="font-size:30px">📄</span><span><b>Cotización N.º ${e.num||''}.pdf</b><small>Mantén presionado y arrastra a cualquier aplicación (o toca para descargarlo)</small></span></a>
   <p class="k">Si tu navegador no deja soltarlo en WhatsApp Web, toca <b>Descargar PDF</b> y adjúntalo con el clip 📎.</p>
   <div class="btns"><button class="g" data-a="estpdf" data-id="${e.id}">⬇ Descargar PDF</button><button class="g" data-a="close">Cerrar</button></div>`}
 function estText(e){
@@ -1437,13 +1437,12 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.datase
 document.addEventListener('keydown',e=>{const el=e.target;if(el.dataset&&el.dataset.pa==='title'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.padd_ok()}if(el.dataset&&el.dataset.pa&&e.key==='Escape')A.padd_x()});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='trelloFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){toast('Ese archivo no es un JSON de Trello');return}const c=parseTrello(j);if(!c.length){toast('No encontré listas ni tarjetas en el archivo');return}const r=applyImport(c);closeM();render(true);toast(r)})}});
 let EPDF={};
+function estPdfGet(id){const q=S.est.find(x=>x.id===id);if(!q)return null;const key=id+JSON.stringify(q)+JSON.stringify(S.biz);
+  if(EPDF.key!==key){if(EPDF.url)URL.revokeObjectURL(EPDF.url);ensureNum('est',id);F=docF('est',id);const r=pdfBlob();EPDF={key,url:URL.createObjectURL(r.blob),name:r.name}}
+  return EPDF}
 document.addEventListener('dragstart',e=>{const el=e.target.closest&&e.target.closest('.pdfdrag');if(!el)return;
-  try{const id=el.dataset.id,q=S.est.find(x=>x.id===id);if(!q){e.preventDefault();return}
-    const key=id+JSON.stringify(q)+JSON.stringify(S.biz);
-    if(EPDF.key!==key){if(EPDF.url)URL.revokeObjectURL(EPDF.url);ensureNum('est',id);F=docF('est',id);const r=pdfBlob();EPDF={key,url:URL.createObjectURL(r.blob),name:r.name,blob:r.blob}}
-    e.dataTransfer.effectAllowed='copy';
-    e.dataTransfer.setData('DownloadURL','application/pdf:'+EPDF.name+':'+EPDF.url);
-    try{e.dataTransfer.items.add(new File([EPDF.blob],EPDF.name,{type:'application/pdf'}))}catch(x){}
+  try{const r=estPdfGet(el.dataset.id);if(!r){e.preventDefault();return}
+    e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('DownloadURL','application/pdf:'+r.name+':'+r.url)
   }catch(x){e.preventDefault();toast('No se pudo preparar el PDF')}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pcard');if(!c||!canEdit())return;PDRAG=c.dataset.id;try{e.dataTransfer.setData('text/plain',PDRAG);e.dataTransfer.effectAllowed='move'}catch(x){}});
 document.addEventListener('dragover',e=>{if(PDRAG&&e.target.closest&&e.target.closest('.pcol'))e.preventDefault()});
