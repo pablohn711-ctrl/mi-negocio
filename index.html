@@ -57,7 +57,7 @@ button:disabled{opacity:.45}
 .saleSearch{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
 .saleSearch input[data-f]{min-width:0;flex:1;margin:0}
 .saleSearch button{flex:none;padding:0 12px;height:42px;font-size:14px}
-nav button{font-size:10px}nav button span{font-size:18px}
+nav button{font-size:9.5px;padding:8px 0;letter-spacing:-.2px}nav button span{font-size:18px}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.phead button{padding:8px 12px;font-size:14px}
 :root{--pb1:#4c9aff;--pb2:#0c66e4;--pcol:#ebecf0;--pcard:#fff;--pcardh:#f4f5f7;--ppill:#dfe1e6;--ptx:#172b4d;--pmute:#5e6c84;}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pb1:#0d47a8;--pb2:#06255f;--pcol:#101204;--pcard:#22272b;--pcardh:#2c333a;--ppill:#38414a;--ptx:#c7d1db;--pmute:#8c9bab;}}
@@ -184,7 +184,7 @@ const closeM=()=>{MS=null;PREV=null;RET=null;drawM()};
 function ask(msg,fn){PREV=MS;YES=fn;MS=()=>`<h3>${msg}</h3><div class="btns"><button class="g" data-a="cancel">Cancelar</button><button class="alt" data-a="yes">Aceptar</button></div>`;drawM()}
 
 /* ---------- Render ---------- */
-const TABS=[['inicio','🏠','Inicio','ventas'],['movs','🧾','Movimientos','ventas'],['ped','📋','Pedidos','ped'],['rep','📊','Reportes','ventas'],['ctos','👥','Contactos','ctos'],['mas','☰','Más','ped']];
+const TABS=[['inicio','🏠','Inicio','ventas'],['movs','🧾','Movimientos','ventas'],['ped','📋','Pedidos','ped'],['est','📝','Cotizaciones','cots'],['rep','📊','Reportes','ventas'],['ctos','👥','Contactos','ctos'],['mas','☰','Más','ped']];
 function render(skipM){
   if(pinGet('app')&&!APPOK){lockView('app');return}
   {const g=gate();if(g!=='open'){gateView(g);return}}
@@ -195,7 +195,7 @@ function render(skipM){
   $('nav').innerHTML=vis
     .map(t=>`<button class="${tab===t[0]||(t[0]==='mas'&&tab==='prods')?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
   if(ownProt()){$('v').innerHTML=lockHtml('own');if(MS&&!skipM)drawM();return}
-  $('v').innerHTML=({inicio:vInicio,movs:vMovs,ped:vPed,rep:vRep,prods:vProds,ctos:vCtos,mas:vMas})[tab]();
+  $('v').innerHTML=({inicio:vInicio,movs:vMovs,ped:vPed,rep:vRep,prods:vProds,ctos:vCtos,est:vEst,mas:vMas})[tab]();
   if(MS&&!skipM)drawM();
 }
 function rowTx(t){
@@ -248,7 +248,7 @@ function vMas(){
   if(more==='cu')return back+vCu();
   if(more==='eq'&&!SY.team)return back+vEq();
   if(more==='pins'&&!SY.team)return back+vPins();
-  return `<h1>Más</h1>${themeCard()}<div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['pins','🔐 Claves de seguridad'],['prods','📦 Productos'],['est','📝 Cotizaciones'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):x[0]==='est'?can('cots'):x[0]==='cat'?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
+  return `<h1>Más</h1>${themeCard()}<div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['pins','🔐 Claves de seguridad'],['prods','📦 Productos'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):x[0]==='est'?can('cots'):x[0]==='cat'?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
 }
 const SY=window.SY={cfg:false,ready:false,dead:false,user:null,status:'local',pending:false,err:'',label:()=>''};
 const DEV=(()=>{try{return(!location.hostname||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))&&localStorage.getItem('gate_test')!=='1'}catch(e){return false}})();
