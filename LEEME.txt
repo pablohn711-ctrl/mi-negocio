@@ -152,3 +152,4 @@ v46: panel de cotizacion: selector de cliente guardado y forma de pago predeterm
 v47: cotizacion: Seleccionar cliente, editar cliente, + Nuevo; forma de pago en 3 columnas (% anticipado, % contraentrega, credito a).
 v48: cotizacion: al elegir cliente se llenan nombre y NIT editables solo para la cotizacion; entrega y forma de pago en una fila; campos mas pequenos.
 v49: buscador de cliente en el panel de cotizaciones.
+v50: Nota -> Observaciones en cotizaciones.

@@ -335,7 +335,7 @@ const estEdit=e=>{const cn=estCli(e);if(e.pa===undefined){payParse(e);if(e.payt=
   <div class="epb"><button class="g" data-a="estaddi">+ Añadir ítem</button></div>
   <div class="eto"><div><span>Descuento</span><input data-ee="disc" type="number" inputmode="decimal" value="${esc(e.disc||'')}" placeholder="0" style="width:110px;text-align:right"></div><div class="g2"><span>Total</span><span id="eptot2">${m(e.total)}</span></div></div>
   ${pay3('data-ee',e)}
-  <label>Nota</label><input data-ee="note" value="${esc(e.note||'')}" placeholder="Ej. válida 15 días">`};
+  <label>Observaciones</label><input data-ee="note" value="${esc(e.note||'')}" placeholder="Ej. válida 15 días">`};
 const autoGrow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};
 function estPanel(e){
   const ped=(S.ped||[]).some(x=>x.estid===e.id);
@@ -624,7 +624,7 @@ function saleM(){
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
   ${inp('Descuento','disc','number','0')}${est?'':csel('c','Cliente (obligatorio si queda saldo)')}
-  ${est?'<label>Forma de pago</label>'+pay3('data-b',F)+inp('Nota','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
+  ${est?'<label>Forma de pago</label>'+pay3('data-b',F)+inp('Observaciones','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
   ${inp('Fecha','date','date')}
   <div class="row" style="cursor:default"><b>Total</b><b class="v" id="ctot">${m(cTot())}</b></div>
   <div class="btns"><button data-a="${est?'saveest':'savesale'}">${est?'Guardar cotización':F.editId?'Guardar cambios':'Registrar venta'}</button><button class="g" data-a="close">Cancelar</button></div>`;
@@ -814,7 +814,7 @@ function drawA4(p,d,B,logo){
   if(d.paid!=null){row('Pagado',m(d.paid));const bl=Math.max(0,d.total-d.paid);if(bl>0.004)row('Saldo pendiente',m(bl),1,10.5,P_RED)}
   if(d.pays.length){y+=8;p.t(M,y,'Pagos registrados',9,1,'l',P_GR);y+=14;for(const q of d.pays){p.t(M,y,fdl(q.date)+'   '+(q.method||'')+'   '+m(q.amt),9.5,0,'l',P_INK);y+=13}}
   if(d.kind==='est'){for(const [k,v] of [['Tiempo de entrega',d.deliv],['Forma de pago',d.payt]])if(v){y+=8;for(const l of p.wrap(k+': '+v,9.5,0,R-M)){p.t(M,y,l,9.5,1,'l',P_INK);y+=12}}}
-  if(d.note){y+=8;for(const l of p.wrap('Nota: '+d.note,9.5,0,R-M)){p.t(M,y,l,9.5,0,'l',P_GR);y+=12}}
+  if(d.note){y+=8;for(const l of p.wrap((d.kind==='est'?'Observaciones: ':'Nota: ')+d.note,9.5,0,R-M)){p.t(M,y,l,9.5,0,'l',P_GR);y+=12}}
   if(inv){
     if(y+110>H-M){p.page();y=M}
     y+=18;for(const l of p.wrap('Son: '+d.words,9.5,1,R-M)){p.t(M,y,l,9.5,1,'l',P_INK);y+=12}
