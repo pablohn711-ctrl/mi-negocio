@@ -148,3 +148,4 @@ v42: enviar cotizacion: PDF + abrir WhatsApp / Gmail con un clic.
 v43: cotizaciones: solo descargar PDF (se quitan WhatsApp y copiar texto).
 v44: nueva cotizacion: cliente al principio (buscar, crear, o escribir nombre y NIT).
 v45: descripcion de items de cotizacion en varias lineas (no se corta); boton Convertir en venta legible en modo oscuro.
+v46: panel de cotizacion: selector de cliente guardado y forma de pago predeterminada rellena.
