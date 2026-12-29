@@ -130,3 +130,4 @@ v25: columnas del tablero mas delgadas y adaptables (6 caben en PC; ~2,5 en el c
 
 v26: tablero: "+ Anade una tarjeta" abajo de cada columna con formulario compacto (titulo, WhatsApp, fecha, cliente); Importar tarjetas desde Trello (JSON) o pegando una lista.
 v27: Pedidos estilo Trello (tablero azul, columnas oscuras, tarjetas simples), añadir tarjeta solo en línea sin ventana, la app abre en Pedidos, claves opcionales (app y propietario) en Más > Claves de seguridad.
+v28: tarjetas de Pedidos al 75%, menu ⋯ (Abrir tarjeta / Archivar), tarjetas archivadas con restaurar, color por fecha de entrega (rojo <3 dias, amarillo <7).

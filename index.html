@@ -60,24 +60,29 @@ nav button{font-size:10px}nav button span{font-size:18px}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.phead button{padding:8px 12px;font-size:14px}
 .boardwrap{background:linear-gradient(160deg,#0d47a8,#06255f 70%);border-radius:14px;padding:10px 8px 6px;margin:0 -4px}
 .board{display:flex;gap:8px;overflow-x:auto;align-items:flex-start;padding:0 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.pcol{--tx:#b6c2cf;flex:1 0 150px;max-width:260px;min-width:0;background:#101204;color:var(--tx);border-radius:12px;padding:6px;scroll-snap-align:start;display:flex;flex-direction:column;max-height:calc(100vh - 215px)}
-.pcol header{display:flex;align-items:center;gap:6px;padding:6px 6px 8px;flex:none}.pcol header b{flex:1;font-size:12px;letter-spacing:.2px;line-height:1.25;color:#c7d1db;overflow-wrap:anywhere}.pcol header span{color:#8c9bab;font-size:12px}
+.pcol{--tx:#b6c2cf;flex:1 0 115px;max-width:195px;min-width:0;background:#101204;color:var(--tx);border-radius:10px;padding:5px;scroll-snap-align:start;display:flex;flex-direction:column;max-height:calc(100vh - 215px)}
+.pcol header{display:flex;align-items:center;gap:5px;padding:4px 5px 6px;flex:none}.pcol header b{flex:1;font-size:9.5px;letter-spacing:.2px;line-height:1.25;color:#c7d1db;overflow-wrap:anywhere}.pcol header span{color:#8c9bab;font-size:9.5px}
 .pcards{overflow-y:auto;min-height:0;flex:0 1 auto;padding:0 1px}
-.pcard{position:relative;background:#22272b;color:var(--tx);border-radius:8px;padding:8px 9px;margin:0 0 6px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.4)}.pcard:hover{background:#2c333a}
-.pt{font-size:13px;line-height:1.3;overflow-wrap:anywhere;color:#c7d1db}.pc{font-size:11.5px;color:#8c9bab;margin-top:2px;overflow-wrap:anywhere}
-.pmeta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pmeta:empty{display:none}
-.pill{font-size:11px;background:#38414a;color:#c7d1db;padding:1px 6px;border-radius:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.bad{background:#c9372c;color:#fff}.pill.warn{background:#e2b203;color:#1d2125}.pill.wa{background:#1f845a;color:#fff;font-weight:600}
-.pmv{display:none;gap:4px;justify-content:flex-end}.pcard:hover .pmv{display:flex;position:absolute;right:4px;top:4px;background:#2c333a;padding:1px;border-radius:6px}@media (hover:none){.pmv{display:flex;margin-top:6px}}
-.pmv button{background:#38414a;color:#c7d1db;padding:0 7px;line-height:20px;height:20px;font-size:13px;border-radius:5px}
+.pcard{position:relative;background:#22272b;color:var(--tx);border-radius:6px;padding:6px 20px 6px 7px;margin:0 0 5px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.4)}.pcard:hover{background:#2c333a}
+.pcard.c-red{background:#ae2e24;color:#fff}.pcard.c-red:hover{background:#c9372c}.pcard.c-yel{background:#e2b203;color:#1d2125}.pcard.c-yel:hover{background:#f0c419}
+.pcard.c-red .pt,.pcard.c-red .pc{color:#fff}.pcard.c-yel .pt,.pcard.c-yel .pc{color:#1d2125}
+.pcard.c-red .pill{background:rgba(0,0,0,.28);color:#fff}.pcard.c-yel .pill{background:rgba(0,0,0,.14);color:#1d2125}
+.pt{font-size:10px;line-height:1.3;overflow-wrap:anywhere;color:#c7d1db}.pc{font-size:9px;color:#8c9bab;margin-top:1px;overflow-wrap:anywhere}
+.pmeta{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.pmeta:empty{display:none}
+.pill{font-size:8.5px;background:#38414a;color:#c7d1db;padding:1px 4px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.wa{background:#1f845a;color:#fff;font-weight:600}.pcard.c-red .pill.wa,.pcard.c-yel .pill.wa{background:#1f845a;color:#fff}
+.pdots{position:absolute;right:2px;top:2px;background:transparent;color:inherit;opacity:.7;padding:0 5px;line-height:18px;height:18px;font-size:14px;border-radius:5px}.pdots:hover{opacity:1;background:rgba(0,0,0,.25)}
+.pmv{display:none;gap:3px;justify-content:flex-end}.pcard:hover .pmv{display:flex;position:absolute;right:20px;top:3px;background:#2c333a;padding:1px;border-radius:5px}@media (hover:none){.pmv{display:flex;margin-top:4px}}
+.pmv button{background:#38414a;color:#c7d1db;padding:0 6px;line-height:16px;height:16px;font-size:11px;border-radius:4px}
+.pmenu{position:fixed;z-index:60;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.pmenu button{background:#22272b;color:#c7d1db;text-align:left;padding:7px 12px;font-size:13px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.5);width:auto;min-height:0}.pmenu button:hover{background:#38414a}
 .pempty{color:#6b7885;font-size:12px;padding:2px 6px 8px}
 .pfoot{flex:none;padding-top:2px}
-.pAdd{background:transparent;color:#9fadbc;text-align:left;font-weight:500;padding:7px 6px;width:100%;font-size:13px;border-radius:8px}.pAdd:hover{background:#22272b;color:#c7d1db}
-.padd{margin-top:2px}.padd textarea{background:#22272b;color:#c7d1db;border:0;font-size:13px;padding:8px;margin:0 0 6px;resize:none;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.4)}.padd textarea::placeholder{color:#8c9bab}
+.pAdd{background:transparent;color:#9fadbc;text-align:left;font-weight:500;padding:5px 5px;width:100%;font-size:10px;border-radius:8px}.pAdd:hover{background:#22272b;color:#c7d1db}
+.padd{margin-top:2px}.padd textarea{background:#22272b;color:#c7d1db;border:0;font-size:11px;padding:8px;margin:0 0 6px;resize:none;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.4)}.padd textarea::placeholder{color:#8c9bab}
 .padd input{background:#22272b;color:#c7d1db;border:0;font-size:12px;padding:6px 7px;margin:0 0 5px;border-radius:7px;min-height:0;width:100%}.padd input::placeholder{color:#8c9bab}.padd input[type=date]{color-scheme:dark}
 .pab{display:flex;gap:6px;align-items:center}.pab .ok2{background:#579dff;color:#09326c;padding:6px 10px;font-size:12.5px;border-radius:6px}
 .pab .x{background:transparent;color:#9fadbc;padding:4px 8px;font-size:16px}
 .pico{display:flex;gap:2px;margin-left:auto}.pico button{background:transparent;color:#9fadbc;padding:3px 6px;font-size:13px;border-radius:6px}.pico button.on{background:#38414a}
-@media (max-width:640px){.pcol{flex:0 0 44vw;max-width:185px;max-height:calc(100vh - 235px)}}
+@media (max-width:640px){.pcol{flex:0 0 34vw;max-width:140px;max-height:calc(100vh - 235px)}}
 .lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
 </style>
 </head>
@@ -1080,9 +1085,9 @@ function copyTxt(t){
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():toast('No se pudo copiar; selecciona el texto manualmente')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
 }
-const RO_OK=new Set(['tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','pedopen','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
+const RO_OK=new Set(['tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','pedopen','pedmenu','pedarchs','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
 document.addEventListener('click',e=>{
-  const o=e.target;
+  const o=e.target;{const mn=document.querySelector('.pmenu');if(mn&&!(o.closest&&o.closest('[data-a=pedmenu]')))setTimeout(()=>mn.remove(),0)}
   if(o.classList&&o.classList.contains('ov')){closeM();return}
   const el=o.closest&&o.closest('[data-a]');if(!el)return;
   if(SY.team&&SY.team.rol==='ver'&&!RO_OK.has(el.dataset.a)){e.preventDefault();toast('Tu usuario es de solo lectura');return}
@@ -1116,7 +1121,9 @@ document.addEventListener('input',e=>{
 const DEF_COLS=['LISTA DE TAREAS','DISEÑO POR APROBACION','EN PROCESO IMPRESION','IMPRESOS','POR INSTALACION','ENTREGADO'].map((n,i)=>({id:'c'+(i+1),name:n}));
 const pedRec=()=>(S.ped||[]).find(x=>x.id==='_cols');
 const pedCols=()=>{const r=pedRec();return r&&r.list&&r.list.length?r.list:DEF_COLS};
-const pedCards=()=>(S.ped||[]).filter(x=>x.id!=='_cols');
+const pedCards=()=>(S.ped||[]).filter(x=>x.id!=='_cols'&&!x.arch);
+const pedArch=()=>(S.ped||[]).filter(x=>x.id!=='_cols'&&x.arch);
+const dueDays=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
 const can=sec=>{const t=SY.team;return !t||sec==='ped'||!!t[sec]};
 const canEdit=()=>!SY.team||SY.team.rol==='op';
 const ROL={op:'Operario',ver:'Solo ver'};
@@ -1125,8 +1132,9 @@ let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:
 const colOrd=col=>pedCards().filter(c=>c.col===col).reduce((a,c)=>Math.max(a,c.ord||0),0)+1;
 function pedCardHtml(c){
   const k=c.cid&&cl(c.cid),name=c.client||(k&&k.name)||'',ph=phonesOf(c),od=c.due&&c.due<today(),dt=c.due===today();
-  return `<div class="pcard" data-a="pedopen" data-id="${c.id}" ${canEdit()?'draggable="true"':''}><div class="pt">${esc(c.title)}</div>${name?`<div class="pc">${esc(name)}</div>`:''}
-  <div class="pmeta">${c.due?`<span class="pill ${od?'bad':dt?'warn':''}">📅 ${fd(c.due)}</span>`:''}${ph.map((x,i)=>`<span class="pill wa" data-a="pedwa" data-id="${c.id}" data-i="${i}">💬 ${esc(x)}</span>`).join('')}${c.resp?`<span class="pill">👤 ${esc(c.resp)}</span>`:''}${c.txid&&S.tx.some(x=>x.id===c.txid)?'<span class="pill">🧾</span>':''}</div>
+  const cols=pedCols(),done=c.col===cols[cols.length-1].id,dd=c.due&&!done?dueDays(c.due):null,tone=dd===null?'':dd<3?' c-red':dd<7?' c-yel':'';
+  return `<div class="pcard${tone}" data-a="pedopen" data-id="${c.id}" ${canEdit()?'draggable="true"':''}><button class="pdots" data-a="pedmenu" data-id="${c.id}" aria-label="Opciones de la tarjeta">⋯</button><div class="pt">${esc(c.title)}</div>${name?`<div class="pc">${esc(name)}</div>`:''}
+  <div class="pmeta">${c.due?`<span class="pill">📅 ${fd(c.due)}</span>`:''}${ph.map((x,i)=>`<span class="pill wa" data-a="pedwa" data-id="${c.id}" data-i="${i}">💬 ${esc(x)}</span>`).join('')}${c.resp?`<span class="pill">👤 ${esc(c.resp)}</span>`:''}${c.txid&&S.tx.some(x=>x.id===c.txid)?'<span class="pill">🧾</span>':''}</div>
   ${canEdit()?`<span class="pmv"><button data-a="pedmv" data-id="${c.id}" data-d="-1" aria-label="Mover a la columna anterior">‹</button><button data-a="pedmv" data-id="${c.id}" data-d="1" aria-label="Mover a la columna siguiente">›</button></span>`:''}</div>`;
 }
 function paddHtml(){
@@ -1146,7 +1154,7 @@ function boardHtml(){
     ${canEdit()?`<div class="pfoot">${PADD===col.id?paddHtml():`<button class="pAdd" data-a="padd" data-col="${col.id}">+ Añade una tarjeta</button>`}</div>`:''}</section>`}).join('');
 }
 function vPed(){
-  return `<div class="phead"><h1>Pedidos</h1>${!SY.team?`<span style="display:flex;gap:6px"><button class="g" data-a="pedimport">⇪ Importar</button><button class="g" data-a="pedcols">⚙ Columnas</button></span>`:''}</div>
+  return `<div class="phead"><h1>Pedidos</h1>${!SY.team?`<span style="display:flex;gap:6px"><button class="g" data-a="pedarchs">🗄 Archivadas</button><button class="g" data-a="pedimport">⇪ Importar</button><button class="g" data-a="pedcols">⚙ Columnas</button></span>`:''}</div>
   <input data-pq type="search" placeholder="Buscar pedido, cliente o número…" value="${esc(PQ)}" autocomplete="off">
   ${!canEdit()?'<p class="k">Tu usuario es de solo lectura.</p>':''}<div class="boardwrap"><div class="board" id="board">${boardHtml()}</div></div>`;
 }
@@ -1156,6 +1164,7 @@ function pedMove(id,colId){
   const cols=pedCols(),sale=c.txid&&S.tx.find(x=>x.id===c.txid);
   if(colId===cols[cols.length-1].id&&sale&&bal(sale)>0&&can('ventas'))ask('Pedido entregado. La venta tiene un saldo de '+m(bal(sale))+'. ¿Registrar el cobro ahora?',()=>A.pay({id:sale.id}));
 }
+function archM(){const l=pedArch();return `<h3>Tarjetas archivadas</h3>${l.length?l.map(c=>`<div class="row" style="cursor:default"><span><b>${esc(c.title)}</b><small>${esc(c.client||'')}</small></span>${canEdit()?`<button class="g" data-a="pedunarch" data-id="${c.id}">Restaurar</button>`:''}</div>`).join(''):'<p class="k">No hay tarjetas archivadas.</p>'}<div class="btns"><button class="g" data-a="close">Cerrar</button></div>`}
 function pedM(){
   const ro=!canEdit(),cols=pedCols(),isNew=!F.id,sale=F.txid&&S.tx.find(x=>x.id===F.txid),k=F.cid&&cl(F.cid),ph=phonesOf(F);
   if(ro)return `<h3>${esc(F.title)}</h3><p class="k">${esc((cols.find(x=>x.id===F.col)||{}).name||'')}</p>${(F.client||k)?`<p>${esc(F.client||k.name)}</p>`:''}${F.due?`<p>📅 ${fl(F.due)}</p>`:''}${ph.map((x,i)=>`<button class="g" style="margin:2px 6px 6px 0" data-a="pedwa0" data-i="${i}">💬 ${esc(x)}</button>`).join('')}${F.resp?`<p>👤 ${esc(F.resp)}</p>`:''}${F.note?`<p style="white-space:pre-wrap">${esc(F.note)}</p>`:''}<div class="btns"><button class="g" data-a="close">Cerrar</button></div>`;
@@ -1245,6 +1254,16 @@ Object.assign(A,{
   pedimp_txt:()=>{const r=applyImport(parseText(F.itxt||''));closeM();render(true);toast(r)},
   pedopen:d=>{const c=pedCards().find(x=>x.id===d.id);if(!c)return;F=Object.assign({},c);openM(pedM)},
   pednew:d=>{F={title:'',col:d.col||pedCols()[0].id,cid:'',client:'',phone:'',due:'',resp:'',note:''};openM(pedM)},
+  pedmenu:(d,el)=>{
+    const old=document.querySelector('.pmenu');if(old)old.remove();
+    const r=el.getBoundingClientRect(),w=document.createElement('div');w.className='pmenu';
+    w.innerHTML=`<button data-a="pedopen" data-id="${d.id}">Abrir tarjeta</button>${canEdit()?`<button data-a="pedarch" data-id="${d.id}">Archivar</button>`:''}`;
+    document.body.appendChild(w);const bw=w.offsetWidth,bh=w.offsetHeight;
+    w.style.left=Math.max(6,Math.min(innerWidth-bw-6,r.left))+'px';w.style.top=Math.max(6,Math.min(innerHeight-bh-6,r.bottom+2))+'px';
+  },
+  pedarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;c.arch=true;save();render(true);toast('Tarjeta archivada')},
+  pedunarch:d=>{const c=(S.ped||[]).find(x=>x.id===d.id);if(!c||!canEdit())return;delete c.arch;c.ord=colOrd(c.col);save();render(true);toast('Tarjeta restaurada')},
+  pedarchs:()=>{F={};openM(archM)},
   pedshow:d=>{PSHOW[d.col]=true;render(true)},
   pedmv:d=>{const c=pedCards().find(x=>x.id===d.id);if(!c)return;const cols=pedCols(),i=cols.findIndex(x=>x.id===c.col)+(+d.d);if(i<0||i>=cols.length)return;pedMove(c.id,cols[i].id)},
   pedwa:d=>{const c=pedCards().find(x=>x.id===d.id);if(c)pedWa(c,+d.i||0)},
