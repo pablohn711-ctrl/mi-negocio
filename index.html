@@ -591,7 +591,7 @@ document.addEventListener('drop',e=>{
   importQuote(f);
 });
 const CALC_T=['Papel','Impresión','Materiales','Mano de obra','Instalación','Otro'];
-const calcOf=()=>F.calc||(F.calc={mg:'100',lines:[]});
+const calcOf=()=>F.calc||(F.calc={mg:'150',lines:[]});
 const calcSub=l=>(+l.q||0)*(+l.u||0);
 const calcCost=()=>sum(calcOf().lines,calcSub);
 function calcTot(){const c=calcOf(),cost=calcCost(),mg=+c.mg||0,price=cost*(1+mg/100);
@@ -602,7 +602,7 @@ function calcHtml(){
   return `<div class="calcbox"><h4>🧮 Calculadora de costos</h4><p class="k" style="margin:0 0 4px">Calcula cuánto te cuesta el trabajo. Todas las líneas se suman; si una no va, bórrala con ✕. Marca ☑ las que quieras pasar a la cotización.</p>
   ${c.lines.map((l,i)=>`<div class="cl"><select data-cc="t" data-i="${i}">${CALC_T.map(t=>`<option ${l.t===t?'selected':''}>${t}</option>`).join('')}</select><input data-cc="d" data-i="${i}" value="${esc(l.d)}" placeholder="Descripción"><input data-cc="q" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.q)}" placeholder="Cant."><input data-cc="u" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.u)}" placeholder="Costo c/u"><b id="cs${i}">${m(calcSub(l))}</b><span><input type="checkbox" data-cc="on" data-i="${i}" ${l.on?'checked':''} title="Pasar a la cotización" style="width:auto;margin:0 6px 0 0"><button class="r" data-a="calcdel" data-i="${i}" aria-label="Borrar línea">✕</button></span></div>`).join('')}
   <div class="cqk">${CALC_T.map(t=>`<button class="g" data-a="calcadd" data-t="${t}">+ ${t}</button>`).join('')}</div>
-  <details class="cmg"><summary>⚙ Margen: <span id="cmgv">${esc(c.mg)}</span>%</summary><label>Margen de ganancia (%)</label><input data-cc="mg" type="number" inputmode="decimal" value="${esc(c.mg)}" style="max-width:110px"></details>
+  <details class="cmg"><summary>⚙ Margen</summary><label>Margen de ganancia (%)</label><input data-cc="mg" type="number" inputmode="decimal" value="${esc(c.mg)}" style="max-width:110px"></details>
   <div id="calctot">${calcTot()}</div>
   <div class="btns"><button data-a="calcapply" ${c.lines.some(l=>l.on)?'':'disabled'}>Pasar a la cotización</button></div></div>`}
 function saleM(){
@@ -1425,7 +1425,7 @@ function pedWa(c,i){
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent('Hola'+(nm?' '+nm:'')+', te escribimos de '+(S.biz.name||'')+' sobre tu pedido: '+c.title+'.'),'_blank','noopener');
 }
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.cc||!F||F.kind!=='est')return;const c=calcOf(),k=el.dataset.cc;
-  if(k==='mg'){c.mg=el.value;const v=$('cmgv');if(v)v.textContent=el.value}else{const l=c.lines[+el.dataset.i];if(!l)return;l[k]=k==='on'?el.checked:el.value;if(k==='t'||k==='on'){}const cs=$('cs'+el.dataset.i);if(cs)cs.textContent=m(calcSub(l))}
+  if(k==='mg')c.mg=el.value;else{const l=c.lines[+el.dataset.i];if(!l)return;l[k]=k==='on'?el.checked:el.value;if(k==='t'||k==='on'){}const cs=$('cs'+el.dataset.i);if(cs)cs.textContent=m(calcSub(l))}
   const t=$('calctot');if(t)t.innerHTML=calcTot();const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!c.lines.some(l=>l.on)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cc==='on'&&F&&F.kind==='est'){const l=calcOf().lines[+el.dataset.i];if(l)l.on=el.checked;const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!calcOf().lines.some(x=>x.on)}});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ee)return;const q=S.est.find(x=>x.id===ESEL);if(!q)return;const k=el.dataset.ee;

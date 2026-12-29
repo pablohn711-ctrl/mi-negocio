@@ -143,3 +143,4 @@ v37: cotizaciones editables en el panel (items, cantidad, precio, descripcion, e
 v38: WhatsApp de cotizacion abre ventana con PDF para arrastrar a cualquier aplicacion (DownloadURL) y boton para abrir el chat.
 v39: PDF arrastrable como enlace nativo (href blob + download) para que el navegador lo arrastre a cualquier aplicacion.
 v40: margen de la calculadora al 100% y oculto en un desplegable.
+v41: margen por defecto 150%, sin mostrar el numero hasta tocar Margen.
