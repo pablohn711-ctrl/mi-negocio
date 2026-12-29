@@ -54,8 +54,8 @@ if (!configured) {
     const stopTeam = () => { if (unTeam) { try { unTeam(); } catch (e) {} unTeam = null; } };
 
     /* ---- Equipo: invitaciones (colección equipos, id = dueño__correo) ---- */
-    const teamOf = d => ({ id: d.id, owner: d.owner, ownerEmail: d.ownerEmail || '', rol: d.rol === 'op' ? 'op' : 'ver', ventas: !!d.ventas, ctos: !!d.ctos, prods: !!d.prods });
-    const colsOf = t => !t ? undefined : ['ped'].concat(t.ventas ? ['tx', 'est', 'biz'] : [], t.ctos ? ['cts'] : [], t.prods ? ['prods'] : []);
+    const teamOf = d => ({ id: d.id, owner: d.owner, ownerEmail: d.ownerEmail || '', rol: d.rol === 'op' ? 'op' : 'ver', ventas: !!d.ventas, cots: d.rol === 'op' || !!d.ventas, ctos: !!d.ctos, prods: !!d.prods });
+    const colsOf = t => !t ? undefined : ['ped'].concat(t.ventas ? ['tx', 'est', 'biz'] : t.rol === 'op' ? ['est', 'biz'] : [], t.ctos ? ['cts'] : [], t.prods ? ['prods'] : []);
     function startSync() {
       stop();
       const t = SY.team;

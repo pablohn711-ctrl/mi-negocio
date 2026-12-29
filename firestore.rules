@@ -12,6 +12,7 @@ service cloud.firestore {
     function colOk(owner, col) {
       return col == 'ped'
         || ((col == 'tx' || col == 'est' || col == 'biz') && mem(owner).ventas == true)
+        || ((col == 'est' || col == 'biz') && mem(owner).rol == 'op')
         || (col == 'cts' && mem(owner).ctos == true)
         || (col == 'prods' && mem(owner).prods == true);
     }

@@ -87,6 +87,11 @@ nav button{font-size:10px}nav button span{font-size:18px}
 .pab .x{background:transparent;color:var(--pmute);padding:4px 8px;font-size:16px}
 .pico{display:flex;gap:2px;margin-left:auto}.pico button{background:transparent;color:var(--pmute);padding:3px 6px;font-size:13px;border-radius:6px}.pico button.on{background:var(--ppill)}
 @media (max-width:640px){.pcol{flex:0 0 34vw;max-width:140px;max-height:calc(100vh - 235px)}}
+.calcbox{display:none;border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;background:var(--soft)}
+@media (min-width:900px){.calcbox{display:block}.sh{max-width:760px}}
+.calcbox h4{margin:0 0 4px}.cl{display:grid;grid-template-columns:118px 1fr 60px 92px 84px auto;gap:5px;align-items:center;margin-bottom:5px}.cl input,.cl select{margin:0;padding:6px 7px;font-size:13px;min-height:0}.cl b{text-align:right;font-size:13px}.cl button{padding:3px 8px}
+.cqk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.cqk button{padding:5px 9px;font-size:12.5px}
+.ctotbox{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.ctotbox .row{padding:3px 0;min-height:0}
 .lock{text-align:center;padding:56px 20px}.lock input{text-align:center;font-size:24px;letter-spacing:6px;max-width:220px;margin:12px auto}
 </style>
 </head>
@@ -243,7 +248,7 @@ function vMas(){
   if(more==='cu')return back+vCu();
   if(more==='eq'&&!SY.team)return back+vEq();
   if(more==='pins'&&!SY.team)return back+vPins();
-  return `<h1>Más</h1>${themeCard()}<div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['pins','🔐 Claves de seguridad'],['prods','📦 Productos'],['est','📝 Cotizaciones'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):(x[0]==='est'||x[0]==='cat')?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
+  return `<h1>Más</h1>${themeCard()}<div class="card">${[['cu','☁️ Cuenta y sincronización'],['eq','👥 Equipo y permisos'],['pins','🔐 Claves de seguridad'],['prods','📦 Productos'],['est','📝 Cotizaciones'],['cat','🛍️ Catálogo'],['bk','💾 Respaldo de datos'],['aj','⚙️ Ajustes del negocio']].filter(x=>x[0]==='cu'||(x[0]==='eq'?(!SY.team&&!!SY.user):x[0]==='prods'?can('prods'):x[0]==='est'?can('cots'):x[0]==='cat'?can('ventas'):!SY.team)).map(x=>`<div class="row" data-a="${x[0]==='prods'?'tab':'more'}" data-v="${x[0]}"><span>${x[1]}</span><b>›</b></div>`).join('')}${DIP?'<div class="row" data-a="inst"><span>📲 Instalar app en este aparato</span><b>›</b></div>':''}</div><p class="k">En iPhone: Safari → Compartir → Agregar a inicio.</p>`;
 }
 const SY=window.SY={cfg:false,ready:false,dead:false,user:null,status:'local',pending:false,err:'',label:()=>''};
 const DEV=(()=>{try{return(!location.hostname||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))&&localStorage.getItem('gate_test')!=='1'}catch(e){return false}})();
@@ -329,7 +334,7 @@ function vAj(){
 /* ---------- Carrito (venta / cotización) ---------- */
 const DEF_PAYT='50% anticipado y 50% contraentrega';
 function newCart(kind,cid){QS='';F={kind,q:{},free:[],cid:cid||'',pay:'full',paid:'',disc:'',method:'Efectivo',note:'',date:today()};if(kind==='est'){F.deliv='';F.payt=DEF_PAYT}}
-function cItems(){const a=[];for(const id in F.q){const p=prod(id),k=F.keep&&F.keep[id];if(p&&F.q[id]>0)a.push({pid:id,name:p.name,qty:F.q[id],price:k?k.price:p.price,cost:k?k.cost:(p.cost||0)})}F.free.forEach(f=>a.push({pid:null,name:f.name,qty:f.qty,price:f.price,cost:0}));return a}
+function cItems(){const a=[];for(const id in F.q){const p=prod(id),k=F.keep&&F.keep[id];if(p&&F.q[id]>0)a.push({pid:id,name:p.name,qty:F.q[id],price:k?k.price:p.price,cost:k?k.cost:(p.cost||0)})}F.free.forEach(f=>a.push({pid:null,name:f.name,qty:f.qty,price:f.price,cost:f.cost||0}));return a}
 const cSub=()=>sum(cItems(),i=>i.qty*i.price);
 const cTot=()=>Math.max(0,cSub()-(+F.disc||0));
 
@@ -539,10 +544,26 @@ document.addEventListener('drop',e=>{
   if(!(MS===saleM&&F&&F.kind==='sale'&&!F.editId)){if(MS===saleM){toast('Cierra la ventana actual para importar el PDF como venta nueva');return}newCart('sale','');openM(saleM)}
   importQuote(f);
 });
+const CALC_T=['Papel','Impresión','Materiales','Mano de obra','Instalación','Otro'];
+const calcOf=()=>F.calc||(F.calc={mg:'30',lines:[]});
+const calcSub=l=>(+l.q||0)*(+l.u||0);
+const calcCost=()=>sum(calcOf().lines,calcSub);
+function calcTot(){const c=calcOf(),cost=calcCost(),mg=+c.mg||0,price=cost*(1+mg/100);
+  const by=CALC_T.map(t=>[t,sum(c.lines.filter(l=>l.t===t),calcSub)]).filter(x=>x[1]>0);
+  return `<div class="ctotbox">${by.map(x=>`<div class="row" style="cursor:default"><span>${x[0]}</span><span>${m(x[1])}</span></div>`).join('')}<div class="row" style="cursor:default"><b>Costo total</b><b>${m(cost)}</b></div><div class="row" style="cursor:default"><span>Precio de venta sugerido</span><b>${m(price)}</b></div><div class="row" style="cursor:default"><span>Ganancia</span><b class="ok">${m(price-cost)}</b></div></div>`}
+function calcHtml(){
+  const c=calcOf();
+  return `<div class="calcbox"><h4>🧮 Calculadora de costos</h4><p class="k" style="margin:0 0 4px">Calcula cuánto te cuesta el trabajo. Todas las líneas se suman; si una no va, bórrala con ✕. Marca ☑ las que quieras pasar a la cotización.</p>
+  ${c.lines.map((l,i)=>`<div class="cl"><select data-cc="t" data-i="${i}">${CALC_T.map(t=>`<option ${l.t===t?'selected':''}>${t}</option>`).join('')}</select><input data-cc="d" data-i="${i}" value="${esc(l.d)}" placeholder="Descripción"><input data-cc="q" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.q)}" placeholder="Cant."><input data-cc="u" data-i="${i}" type="number" inputmode="decimal" value="${esc(l.u)}" placeholder="Costo c/u"><b id="cs${i}">${m(calcSub(l))}</b><span><input type="checkbox" data-cc="on" data-i="${i}" ${l.on?'checked':''} title="Pasar a la cotización" style="width:auto;margin:0 6px 0 0"><button class="r" data-a="calcdel" data-i="${i}" aria-label="Borrar línea">✕</button></span></div>`).join('')}
+  <div class="cqk">${CALC_T.map(t=>`<button class="g" data-a="calcadd" data-t="${t}">+ ${t}</button>`).join('')}</div>
+  <label>Margen de ganancia (%)</label><input data-cc="mg" type="number" inputmode="decimal" value="${esc(c.mg)}" style="max-width:120px">
+  <div id="calctot">${calcTot()}</div>
+  <div class="btns"><button data-a="calcapply" ${c.lines.some(l=>l.on)?'':'disabled'}>Pasar a la cotización</button></div></div>`}
 function saleM(){
   const est=F.kind==='est';
   return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}
   <div>${S.prods.length?S.prods.map(p=>`<div class="row pr" data-n="${esc(p.name.toLowerCase())}" style="cursor:default${hid(p.name)?';display:none':''}"><span>${esc(p.name)}<small>${m(p.price)} · stock ${p.stock}</small></span><span class="st"><button class="s" data-a="dec" data-id="${p.id}">−</button><b>${F.q[p.id]||0}</b><button class="s" data-a="inc" data-id="${p.id}">+</button></span></div>`).join(''):'<div class="empty">No tienes productos. Agrega un artículo libre abajo.</div>'}</div>
+  ${est?calcHtml():''}
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
   ${inp('Descuento','disc','number','0')}${csel('c','Cliente'+(est?'':' (obligatorio si queda saldo)'))}
@@ -945,6 +966,11 @@ const A={
   delpay:()=>{const id=F.id,i=F.pi;ask('¿Borrar este pago? El saldo de la venta vuelve a subir.',()=>{const t=S.tx.find(x=>x.id===id);if(!t||!t.pays)return;t.pays.splice(i,1);t.paid=Math.round(sum(t.pays,x=>x.amt)*100)/100;save();render();openM(()=>txM(id));toast('Pago borrado')})},
   inc:d=>{F.q[d.id]=(F.q[d.id]||0)+1;drawM()},
   dec:d=>{F.q[d.id]=Math.max(0,(F.q[d.id]||0)-1);drawM()},
+  calcadd:d=>{calcOf().lines.push({t:d.t,d:'',q:'1',u:'',on:true});drawM()},
+  calcdel:d=>{calcOf().lines.splice(+d.i,1);drawM()},
+  calcapply:()=>{const c=calcOf(),mg=+c.mg||0;F.free=F.free.filter(f=>!f.calc);let n=0;
+    c.lines.filter(l=>l.on&&calcSub(l)>0).forEach(l=>{const u=+l.u||0;F.free.push({name:(l.t+(l.d?' - '+l.d:'')),qty:+l.q||1,price:Math.round(u*(1+mg/100)),cost:u,calc:1});n++});
+    if(!n){toast('Marca al menos una línea con costo');return}drawM();toast(n+' línea(s) pasadas a la cotización')},
   addfree:()=>{const n=$('fn').value.trim(),p=parseFloat($('fp').value),q=parseFloat($('fq').value)||1;if(!n||!(p>=0)){toast('Escribe nombre y precio');return}F.free.push({name:n,price:p,qty:q});drawM()},
   rmfree:d=>{F.free.splice(+d.i,1);drawM()},
   pickQuote:()=>$('quoteFile').click(),
@@ -995,7 +1021,7 @@ const A={
   estd:d=>{ensureNum('est',d.id);F=docF('est',d.id);openM(docM)},
   pdfdl:()=>{try{const r=pdfBlob();const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);toast('PDF listo: '+r.name)}catch(e){toast('No se pudo crear el PDF')}},
   pdfsh:()=>{try{const r=pdfBlob(),f=new File([r.blob],r.name,{type:'application/pdf'});if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('Tu aparato no permite compartir archivos; usa Descargar');return}navigator.share({files:[f],title:r.name}).catch(()=>{})}catch(e){toast('No se pudo compartir')}},
-  est2sale:d=>{const e=S.est.find(x=>x.id===d.id);if(!e)return;newCart('sale',e.cid);F.disc=e.disc||'';F.fromEst=e.id;e.items.forEach(i=>{if(i.pid&&prod(i.pid))F.q[i.pid]=(F.q[i.pid]||0)+i.qty;else F.free.push({name:i.name,price:i.price,qty:i.qty})});MS=saleM;drawM()},
+  est2sale:d=>{const e=S.est.find(x=>x.id===d.id);if(!e)return;newCart('sale',e.cid);F.disc=e.disc||'';F.fromEst=e.id;e.items.forEach(i=>{if(i.pid&&prod(i.pid))F.q[i.pid]=(F.q[i.pid]||0)+i.qty;else F.free.push({name:i.name,price:i.price,qty:i.qty,cost:i.cost||0})});MS=saleM;drawM()},
   delest:d=>ask('¿Borrar esta cotización?',()=>{S.est=S.est.filter(e=>e.id!==d.id);save();render()}),
   newexp:()=>{F={desc:'',amt:'',cat:'Otros',cid:'',pay:'full',paid:'',date:today()};openM(expM)},
   saveexp:()=>{
@@ -1089,7 +1115,7 @@ function copyTxt(t){
   const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?done():toast('No se pudo copiar; selecciona el texto manualmente')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
 }
-const RO_OK=new Set(['tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','theme','pedopen','pedmenu','pedarchs','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
+const RO_OK=new Set(['estd','tab','more','close','cancel','yes','per','pnow','pnav','mf','ck','tx','goc','gocu','logout','login','theme','pedopen','pedmenu','pedarchs','pedwa','pedwa0','pedshow','ctd','copy','teamleave','teamyes','teamno','invview','estv']);
 document.addEventListener('click',e=>{
   const o=e.target;{const mn=document.querySelector('.pmenu');if(mn&&!(o.closest&&o.closest('[data-a=pedmenu]')))setTimeout(()=>mn.remove(),0)}
   if(o.classList&&o.classList.contains('ov')){closeM();return}
@@ -1130,7 +1156,7 @@ const pedArch=()=>(S.ped||[]).filter(x=>x.id!=='_cols'&&x.arch);
 const dueDays=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
 const can=sec=>{const t=SY.team;return !t||sec==='ped'||!!t[sec]};
 const canEdit=()=>!SY.team||SY.team.rol==='op';
-const ROL={op:'Operario',ver:'Solo ver'};
+const ROL={op:'Diseñador',ver:'Solo ver'};
 const phonesOf=c=>String(c.phone||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
 let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:'',due:'',client:'',show:{}};
 const pedIsLast=colId=>{const c=pedCols();return c[c.length-1].id===colId};
@@ -1249,12 +1275,12 @@ function colsLoad(){F.cols.forEach((c,i)=>{F['cn'+i]=c.name})}
 function vEq(){
   if(!SY.user)return '<h1>Equipo</h1><div class="card"><p>Para invitar personas necesitas entrar con tu cuenta de Google.</p></div>';
   const lst=EQ,f=F&&F.eq?F:null;
-  const secs=t=>['Pedidos'].concat(t.ventas?['Ventas y reportes']:[],t.ctos?['Contactos']:[],t.prods?['Productos']:[]).join(' · ');
+  const secs=t=>['Pedidos'].concat(t.ventas?['Ventas y reportes']:[],t.rol==='op'&&!t.ventas?['Cotizaciones']:[],t.ctos?['Contactos']:[],t.prods?['Productos']:[]).join(' · ');
   return `<h1>Equipo y permisos</h1><p class="k">Cada persona entra con su correo de Google. Tú decides si puede editar y qué secciones ve. Todos ven el tablero de pedidos.</p>
   <div class="card">${lst===null?'<div class="empty">Cargando…</div>':lst.length?lst.map(t=>`<div class="row" data-a="eqedit" data-id="${t.id}"><span>${esc(t.email)}<small>${ROL[t.rol]||t.rol} · ${esc(secs(t))}</small></span><b>✎</b></div>`).join(''):'<div class="empty">Aún no has invitado a nadie.</div>'}</div>
   <h2>${f&&f.eqid?'Editar acceso':'Invitar a alguien'}</h2><div class="card">${f&&f.eqid?`<p><b>${esc(f.eqemail)}</b></p>`:inp('Correo de Google','eqemail','email','nombre@gmail.com')}
-  <label>Nivel</label><select data-b="rol"><option value="op" ${F.rol!=='ver'?'selected':''}>Operario: puede crear y editar</option><option value="ver" ${F.rol==='ver'?'selected':''}>Solo ver: no puede cambiar nada</option></select>
-  <label>¿Ve ventas, cotizaciones y reportes?</label><select data-b="ventas"><option value="0" ${F.ventas!=='1'?'selected':''}>No</option><option value="1" ${F.ventas==='1'?'selected':''}>Sí</option></select>
+  <label>Nivel</label><select data-b="rol"><option value="op" ${F.rol!=='ver'?'selected':''}>Diseñador: puede crear y editar, y hacer y ver cotizaciones</option><option value="ver" ${F.rol==='ver'?'selected':''}>Solo ver: no puede cambiar nada</option></select>
+  <label>¿Ve ventas y reportes? (las cotizaciones las ve y hace el Diseñador)</label><select data-b="ventas"><option value="0" ${F.ventas!=='1'?'selected':''}>No</option><option value="1" ${F.ventas==='1'?'selected':''}>Sí</option></select>
   <label>¿Ve los contactos (clientes y proveedores)?</label><select data-b="ctos"><option value="0" ${F.ctos!=='1'?'selected':''}>No</option><option value="1" ${F.ctos==='1'?'selected':''}>Sí</option></select>
   <label>¿Ve los productos e inventario?</label><select data-b="prods"><option value="0" ${F.prods!=='1'?'selected':''}>No</option><option value="1" ${F.prods==='1'?'selected':''}>Sí</option></select>
   ${SY.eqErr?`<p class="bad">${esc(SY.eqErr)}</p>`:''}<div class="btns"><button data-a="eqsave">${f&&f.eqid?'Guardar cambios':'Invitar'}</button>${f&&f.eqid?'<button class="r" data-a="eqdel">Quitar acceso</button><button class="g" data-a="eqnew">Cancelar</button>':''}</div></div>`;
@@ -1264,7 +1290,7 @@ const eqMsg=e=>(e&&e.code==='permission-denied')?'Firebase no dejó guardar: fal
 const eqBlank=()=>({eq:1,rol:'op',ventas:'0',ctos:'0',prods:'0',eqemail:'',eqid:''});
 function inviteM(){
   const i=(SY.invites||[])[0];if(!i)return '<div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
-  const secs=['Pedidos'].concat(i.ventas?['ventas y reportes']:[],i.ctos?['contactos']:[],i.prods?['productos']:[]).join(', ');
+  const secs=['Pedidos'].concat(i.ventas?['ventas y reportes']:[],i.rol==='op'&&!i.ventas?['cotizaciones']:[],i.ctos?['contactos']:[],i.prods?['productos']:[]).join(', ');
   return `<h3>Te invitaron a un negocio</h3><p><b>${esc(i.ownerEmail||'Alguien')}</b> te dio acceso como <b>${ROL[i.rol]}</b>.</p><p class="k">Verás: ${esc(secs)}. Solo acepta si conoces a esta persona. Mientras estés en su equipo, esta app mostrará los datos de su negocio, no los tuyos; puedes salir cuando quieras.</p><div class="btns"><button data-a="teamyes" data-id="${esc(i.id)}">Aceptar y entrar</button><button class="g" data-a="teamno" data-id="${esc(i.id)}">Ahora no</button></div>`;
 }
 Object.assign(A,{
@@ -1343,6 +1369,10 @@ function pedWa(c,i){
   const k=c.cid&&cl(c.cid),nm=c.client||(k&&k.name)||'';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent('Hola'+(nm?' '+nm:'')+', te escribimos de '+(S.biz.name||'')+' sobre tu pedido: '+c.title+'.'),'_blank','noopener');
 }
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.cc||!F||F.kind!=='est')return;const c=calcOf(),k=el.dataset.cc;
+  if(k==='mg')c.mg=el.value;else{const l=c.lines[+el.dataset.i];if(!l)return;l[k]=k==='on'?el.checked:el.value;if(k==='t'||k==='on'){}const cs=$('cs'+el.dataset.i);if(cs)cs.textContent=m(calcSub(l))}
+  const t=$('calctot');if(t)t.innerHTML=calcTot();const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!c.lines.some(l=>l.on)});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cc==='on'&&F&&F.kind==='est'){const l=calcOf().lines[+el.dataset.i];if(l)l.on=el.checked;const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!calcOf().lines.some(x=>x.on)}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.pa)PADV[el.dataset.pa]=el.value});
 document.addEventListener('keydown',e=>{const el=e.target;if(el.dataset&&el.dataset.pa==='title'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.padd_ok()}if(el.dataset&&el.dataset.pa&&e.key==='Escape')A.padd_x()});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='trelloFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){toast('Ese archivo no es un JSON de Trello');return}const c=parseTrello(j);if(!c.length){toast('No encontré listas ni tarjetas en el archivo');return}const r=applyImport(c);closeM();render(true);toast(r)})}});
