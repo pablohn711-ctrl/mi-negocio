@@ -67,6 +67,11 @@ nav button{font-size:10px}nav button span{font-size:18px}
 .pmv{display:flex;gap:5px;justify-content:flex-end;margin-top:5px}.pmv button.s{padding:1px 9px;font-size:11px}
 .pAdd{width:100%;margin-top:5px;padding:8px 6px;font-size:13px}
 @media (max-width:640px){.pcol{flex:0 0 40vw;max-width:170px}}
+.pAdd{background:transparent;color:var(--mute);text-align:left;font-weight:500;padding:7px 6px}.pAdd:hover{background:var(--card)}
+.padd{margin-top:5px}.padd textarea{font-size:13px;padding:7px;margin:0 0 5px;resize:none;border-radius:8px}
+.padd input{font-size:12px;padding:5px 6px;margin:0 0 5px;border-radius:7px;min-height:0;width:100%}.padd input[type=date]{min-height:0}
+.pgrid{display:grid;grid-template-columns:1fr;gap:0}.pgrid input{min-width:0}
+.pab{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.pab button{padding:6px 10px;font-size:12px}.pab button:first-child{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -1106,7 +1111,7 @@ const can=sec=>{const t=SY.team;return !t||sec==='ped'||!!t[sec]};
 const canEdit=()=>!SY.team||SY.team.rol==='op';
 const ROL={op:'Operario',ver:'Solo ver'};
 const phonesOf=c=>String(c.phone||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
-let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null;
+let PQ='',PSHOW={},PDRAG=null,PLINK=null,EQ=null,PADD=null,PADV={title:'',phone:'',due:'',client:''};
 const colOrd=col=>pedCards().filter(c=>c.col===col).reduce((a,c)=>Math.max(a,c.ord||0),0)+1;
 function pedCardHtml(c){
   const k=c.cid&&cl(c.cid),name=c.client||(k&&k.name)||'',ph=phonesOf(c),od=c.due&&c.due<today(),dt=c.due===today();
@@ -1114,19 +1119,25 @@ function pedCardHtml(c){
   <div class="pmeta">${c.due?`<span class="pill ${od?'bad':dt?'warn':''}">📅 ${fd(c.due)}</span>`:''}${ph.map((x,i)=>`<span class="pill wa" data-a="pedwa" data-id="${c.id}" data-i="${i}">💬 ${esc(x)}</span>`).join('')}${c.resp?`<span class="pill">👤 ${esc(c.resp)}</span>`:''}${c.txid&&S.tx.some(x=>x.id===c.txid)?'<span class="pill">🧾</span>':''}</div>
   ${canEdit()?`<div class="pmv"><button class="s" data-a="pedmv" data-id="${c.id}" data-d="-1" aria-label="Mover a la columna anterior">◀</button><button class="s" data-a="pedmv" data-id="${c.id}" data-d="1" aria-label="Mover a la columna siguiente">▶</button></div>`:''}</div>`;
 }
+function paddHtml(){
+  return `<div class="padd"><textarea data-pa="title" rows="2" placeholder="Introduce un título…" autocomplete="off">${esc(PADV.title)}</textarea>
+  <div class="pgrid"><input data-pa="phone" type="tel" placeholder="💬 WhatsApp" value="${esc(PADV.phone)}"><input data-pa="due" type="date" value="${esc(PADV.due)}" aria-label="Fecha de entrega"></div>
+  <input data-pa="client" list="padl" placeholder="👤 Cliente (opcional)" value="${esc(PADV.client)}" autocomplete="off"><datalist id="padl">${S.cts.filter(c=>c.kind==='c').slice(0,300).map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
+  <div class="pab"><button data-a="padd_ok">Añadir tarjeta</button><button class="g" data-a="padd_x" aria-label="Cancelar">✕</button><button class="g" data-a="padd_more">Más opciones</button></div></div>`;
+}
 function boardHtml(){
   const cols=pedCols(),q=nrm(PQ).trim(),last=cols.length-1;
   const hit=c=>!q||nrm([c.title,c.client,c.phone,c.note,c.resp,(c.cid&&cl(c.cid)||{}).name].join(' ')).includes(q);
   return cols.map((col,ci)=>{
     let l=pedCards().filter(c=>c.col===col.id&&hit(c)).sort((a,b)=>ci===last?(b.ord||0)-(a.ord||0):(a.ord||0)-(b.ord||0));
     const total=l.length,lim=PSHOW[col.id]?1e9:25;
-    return `<section class="pcol" data-col="${col.id}"><header><b>${esc(col.name)}</b><span>${total}</span>${canEdit()?`<button class="s" data-a="pednew" data-col="${col.id}" aria-label="Añadir tarjeta">+</button>`:''}</header>
+    return `<section class="pcol" data-col="${col.id}"><header><b>${esc(col.name)}</b><span>${total}</span></header>
     ${l.slice(0,lim).map(pedCardHtml).join('')||'<div class="empty" style="padding:10px 0">Sin tarjetas</div>'}
     ${total>lim?`<button class="g" style="width:100%;margin-top:6px" data-a="pedshow" data-col="${col.id}">Ver ${total-lim} más</button>`:''}
-    ${canEdit()?`<button class="g pAdd" data-a="pednew" data-col="${col.id}">+ Añadir tarjeta</button>`:''}</section>`}).join('');
+    ${canEdit()?(PADD===col.id?paddHtml():`<button class="pAdd" data-a="padd" data-col="${col.id}">+ Añade una tarjeta</button>`):''}</section>`}).join('');
 }
 function vPed(){
-  return `<div class="phead"><h1>Pedidos</h1>${!SY.team?`<button class="g" data-a="pedcols">⚙ Columnas</button>`:''}</div>
+  return `<div class="phead"><h1>Pedidos</h1>${!SY.team?`<span style="display:flex;gap:6px"><button class="g" data-a="pedimport">⇪ Importar</button><button class="g" data-a="pedcols">⚙ Columnas</button></span>`:''}</div>
   <input data-pq type="search" placeholder="Buscar pedido, cliente o número…" value="${esc(PQ)}" autocomplete="off">
   ${!canEdit()?'<p class="k">Tu usuario es de solo lectura.</p>':''}<div class="board" id="board">${boardHtml()}</div>`;
 }
@@ -1151,6 +1162,38 @@ function pedM(){
 }
 function pedFill(){
   const k=F.cid&&cl(F.cid);if(k&&!(F.phone||'').trim())F.phone=k.phone||'';
+}
+function parseTrello(j){
+  const lists=(j.lists||[]).filter(l=>!l.closed).sort((a,b)=>(a.pos||0)-(b.pos||0)),cards=(j.cards||[]).filter(c=>!c.closed);
+  return lists.map(l=>({name:String(l.name||'').trim(),cards:cards.filter(c=>c.idList===l.id).sort((a,b)=>(a.pos||0)-(b.pos||0)).map(c=>({title:String(c.name||'').trim(),note:String(c.desc||'').trim(),due:c.due?dstr(new Date(c.due)):''}))})).filter(l=>l.name);
+}
+function parseText(t){
+  const out=[];let cur=null;
+  for(const raw of String(t).split(/\r?\n/)){const l=raw.trim();if(!l)continue;
+    if(l[0]==='#'){cur={name:l.replace(/^#+\s*/,'').trim(),cards:[]};if(cur.name)out.push(cur);else cur=null;continue}
+    if(!cur){cur={name:pedCols()[0].name,cards:[]};out.push(cur)}
+    cur.cards.push({title:l.replace(/^[-*•]\s*/,''),note:'',due:''})}
+  return out;
+}
+function applyImport(imp){
+  const cols=pedCols().map(c=>({id:c.id,name:c.name}));let added=0,newCols=0,skipped=0;
+  const ped=S.ped||(S.ped=[]);
+  for(const l of imp){
+    let col=cols.find(c=>nrm(c.name).trim()===nrm(l.name).trim());
+    if(!col){col={id:'c'+uid(),name:l.name};cols.push(col);newCols++}
+    const isLast=cols[cols.length-1]===col,base=colOrd(col.id),have=new Set(ped.filter(x=>x.id!=='_cols'&&x.col===col.id).map(x=>nrm(x.title).trim())),fresh=[];
+    for(const c of l.cards){const k=nrm(c.title).trim();if(!k)continue;if(have.has(k)){skipped++;continue}have.add(k);fresh.push(c)}
+    fresh.forEach((c,i)=>{ped.push({id:uid(),title:c.title,col:col.id,ord:isLast?base+fresh.length-i:base+i,cid:'',client:'',phone:'',due:c.due||'',resp:'',note:c.note||'',created:Date.now()});added++});
+  }
+  if(newCols){const r=ped.find(x=>x.id==='_cols');if(r)r.list=cols;else ped.push({id:'_cols',list:cols})}
+  save();
+  return added+' tarjeta(s) importada(s)'+(newCols?', '+newCols+' columna(s) nueva(s)':'')+(skipped?'; '+skipped+' ya existían':'');
+}
+function impM(){
+  return `<h3>Importar tarjetas</h3><p class="k">Trae tu tablero de Trello o pega una lista. Las columnas con el mismo nombre se respetan y las tarjetas repetidas no se duplican.</p>
+  <h4>Desde Trello (completo)</h4><p class="k">En Trello: menú del tablero → <b>Imprimir, exportar y compartir</b> → <b>Exportar como JSON</b>. Luego elige ese archivo aquí.</p><input type="file" id="trelloFile" accept=".json,application/json">
+  <h4>Pegando una lista</h4><p class="k">Una línea por tarjeta. Una línea que empiece con # es el nombre de una columna.</p><textarea data-b="itxt" rows="8" placeholder="# LISTA DE TAREAS&#10;MAPA PHARMAMEDICAL&#10;DELANTALES STIVEN&#10;# ENTREGADO&#10;BANNER LIZ">${esc(F.itxt)}</textarea>
+  <div class="btns"><button data-a="pedimp_txt">Importar lista</button><button class="g" data-a="close">Cancelar</button></div>`;
 }
 function colsM(){
   return `<h3>Columnas del tablero</h3><p class="k">Cambia el nombre, el orden o agrega columnas. La última columna es la de "entregado".</p>${F.cols.map((c,i)=>`<div class="row" style="cursor:default;gap:6px"><input data-b="cn${i}" value="${esc(F['cn'+i])}" style="margin:0"><button class="s" data-a="colup" data-i="${i}" ${i?'':'disabled'}>↑</button><button class="s" data-a="coldn" data-i="${i}" ${i<F.cols.length-1?'':'disabled'}>↓</button><button class="s" data-a="coldel" data-i="${i}" ${pedCards().some(x=>x.col===c.id)||F.cols.length<2?'disabled':''} title="Solo se puede quitar una columna vacía">✕</button></div>`).join('')}
@@ -1181,6 +1224,16 @@ function inviteM(){
   return `<h3>Te invitaron a un negocio</h3><p><b>${esc(i.ownerEmail||'Alguien')}</b> te dio acceso como <b>${ROL[i.rol]}</b>.</p><p class="k">Verás: ${esc(secs)}. Solo acepta si conoces a esta persona. Mientras estés en su equipo, esta app mostrará los datos de su negocio, no los tuyos; puedes salir cuando quieras.</p><div class="btns"><button data-a="teamyes" data-id="${esc(i.id)}">Aceptar y entrar</button><button class="g" data-a="teamno" data-id="${esc(i.id)}">Ahora no</button></div>`;
 }
 Object.assign(A,{
+  padd:d=>{PADD=d.col;PADV={title:'',phone:'',due:'',client:''};render(true);setTimeout(()=>{const t=document.querySelector('[data-pa=title]');if(t){t.focus();t.scrollIntoView({block:'nearest',inline:'nearest'})}},30)},
+  padd_x:()=>{PADD=null;render(true)},
+  padd_ok:()=>{
+    const t=(PADV.title||'').trim();if(!t){toast('Escribe el título');return}
+    const nm=nrm(PADV.client).trim(),k=nm?S.cts.find(c=>c.kind==='c'&&nrm(c.name).trim()===nm):null,col=PADD;
+    (S.ped||(S.ped=[])).push({id:uid(),title:t,col,ord:colOrd(col),cid:k?k.id:'',client:k?'':(PADV.client||'').trim(),phone:(PADV.phone||'').trim()||(k&&k.phone)||'',due:/^\d{4}-\d{2}-\d{2}$/.test(PADV.due||'')?PADV.due:'',resp:'',note:'',created:Date.now()});
+    save();PADV={title:'',phone:'',due:'',client:''};render(true);setTimeout(()=>{const x=document.querySelector('[data-pa=title]');if(x)x.focus()},30)},
+  padd_more:()=>{const v=PADV,col=PADD;PADD=null;F={title:v.title||'',col,cid:'',client:v.client||'',phone:v.phone||'',due:v.due||'',resp:'',note:''};PADV={title:'',phone:'',due:'',client:''};render(true);openM(pedM)},
+  pedimport:()=>{F={itxt:''};openM(impM)},
+  pedimp_txt:()=>{const r=applyImport(parseText(F.itxt||''));closeM();render(true);toast(r)},
   pedopen:d=>{const c=pedCards().find(x=>x.id===d.id);if(!c)return;F=Object.assign({},c);openM(pedM)},
   pednew:d=>{F={title:'',col:d.col||pedCols()[0].id,cid:'',client:'',phone:'',due:'',resp:'',note:''};openM(pedM)},
   pedshow:d=>{PSHOW[d.col]=true;render(true)},
@@ -1232,6 +1285,9 @@ function pedWa(c,i){
   const k=c.cid&&cl(c.cid),nm=c.client||(k&&k.name)||'';
   window.open('https://wa.me/'+n+'?text='+encodeURIComponent('Hola'+(nm?' '+nm:'')+', te escribimos de '+(S.biz.name||'')+' sobre tu pedido: '+c.title+'.'),'_blank','noopener');
 }
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.pa)PADV[el.dataset.pa]=el.value});
+document.addEventListener('keydown',e=>{const el=e.target;if(el.dataset&&el.dataset.pa==='title'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();A.padd_ok()}if(el.dataset&&el.dataset.pa&&e.key==='Escape')A.padd_x()});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='trelloFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){toast('Ese archivo no es un JSON de Trello');return}const c=parseTrello(j);if(!c.length){toast('No encontré listas ni tarjetas en el archivo');return}const r=applyImport(c);closeM();render(true);toast(r)})}});
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.pcard');if(!c||!canEdit())return;PDRAG=c.dataset.id;try{e.dataTransfer.setData('text/plain',PDRAG);e.dataTransfer.effectAllowed='move'}catch(x){}});
 document.addEventListener('dragover',e=>{if(PDRAG&&e.target.closest&&e.target.closest('.pcol'))e.preventDefault()});
 document.addEventListener('drop',e=>{const col=PDRAG&&e.target.closest&&e.target.closest('.pcol');if(!col)return;e.preventDefault();const id=PDRAG;PDRAG=null;pedMove(id,col.dataset.col)});

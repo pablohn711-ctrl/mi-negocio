@@ -127,3 +127,5 @@ v24: PEDIDOS (tablero tipo Trello), numeros de WhatsApp por tarjeta y EQUIPO con
     Sin este paso el equipo no funciona (tus datos personales siguen igual de privados).
 
 v25: columnas del tablero mas delgadas y adaptables (6 caben en PC; ~2,5 en el celular).
+
+v26: tablero: "+ Anade una tarjeta" abajo de cada columna con formulario compacto (titulo, WhatsApp, fecha, cliente); Importar tarjetas desde Trello (JSON) o pegando una lista.
