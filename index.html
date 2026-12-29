@@ -320,7 +320,7 @@ let ESEL=null;
 const wideScr=()=>window.matchMedia&&matchMedia('(min-width:900px)').matches;
 const estTot=e=>{e.total=Math.max(0,sum(e.items,i=>(+i.qty||0)*(+i.price||0))-(+e.disc||0))};
 const estEdit=e=>`<div class="ep"><div class="eph"><div><h2 style="margin:0">Cotización N.º ${e.num||'—'}</h2><span class="k">${fdl(e.date)}</span></div><b class="ept" id="eptot">${m(e.total)}</b></div>
-  <div class="epc">${cl(e.cid)?`<b>${esc(cl(e.cid).name)}</b>${cl(e.cid).nit?' · NIT '+esc(cl(e.cid).nit):''}${cl(e.cid).phone?' · '+esc(cl(e.cid).phone):''}`:'<span class="k">Sin cliente</span>'}</div>
+  ${cl(e.cid)?`<div class="epc"><b>${esc(cl(e.cid).name)}</b>${cl(e.cid).nit?' · NIT '+esc(cl(e.cid).nit):''}${cl(e.cid).phone?' · '+esc(cl(e.cid).phone):''}</div>`:`<div class="epf"><div><label>Cliente</label><input data-ee="cname" value="${esc((e.ov&&e.ov.cname)||'')}" placeholder="Nombre del cliente"></div><div><label>NIT o cédula</label><input data-ee="cnit" value="${esc((e.ov&&e.ov.cnit)||'')}" placeholder="Opcional"></div></div>`}
   <table class="eit"><thead><tr><th>Descripción</th><th style="width:64px">Cant.</th><th style="width:104px">Precio</th><th style="width:100px">Total</th><th style="width:26px"></th></tr></thead><tbody>${e.items.map((i,n)=>`<tr><td><input data-ee="name" data-i="${n}" value="${esc(i.name)}" placeholder="Descripción"></td><td><input data-ee="qty" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.qty)}"></td><td><input data-ee="price" data-i="${n}" type="number" inputmode="decimal" value="${esc(i.price)}"></td><td id="eit${n}">${m((+i.qty||0)*(+i.price||0))}</td><td><button class="r" data-a="estrmi" data-i="${n}" aria-label="Quitar ítem">✕</button></td></tr>`).join('')}</tbody></table>
   <div class="epb"><button class="g" data-a="estaddi">+ Añadir ítem</button></div>
   <div class="eto"><div><span>Descuento</span><input data-ee="disc" type="number" inputmode="decimal" value="${esc(e.disc||'')}" placeholder="0" style="width:110px;text-align:right"></div><div class="g2"><span>Total</span><span id="eptot2">${m(e.total)}</span></div></div>
@@ -607,12 +607,12 @@ function calcHtml(){
   <div class="btns"><button data-a="calcapply" ${c.lines.some(l=>l.on)?'':'disabled'}>Pasar a la cotización</button></div></div>`}
 function saleM(){
   const est=F.kind==='est';
-  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}
+  return `<h3>${est?'Nueva cotización':F.editId?'Editar venta':'Nueva venta'}</h3>${est?csel('c','Cliente')+(F.cid?'':inp('O escribe su nombre','qname','text','Nombre del cliente')+inp('NIT o cédula (opcional)','qnit','text','Ej. 900.123.456-7')):''}${est?srch():`<div class="saleSearch">${srch()}<button type="button" data-a="pickQuote" aria-label="Adjuntar cotización externa en PDF" title="Adjuntar cotización externa en PDF" ${F.reading?'disabled':''}>${F.reading?'PDF…':'+ PDF'}</button><input type="file" id="quoteFile" accept=".pdf,application/pdf" hidden style="display:none"></div>`}
   <div>${S.prods.length?S.prods.map(p=>`<div class="row pr" data-n="${esc(p.name.toLowerCase())}" style="cursor:default${hid(p.name)?';display:none':''}"><span>${esc(p.name)}<small>${m(p.price)} · stock ${p.stock}</small></span><span class="st"><button class="s" data-a="dec" data-id="${p.id}">−</button><b>${F.q[p.id]||0}</b><button class="s" data-a="inc" data-id="${p.id}">+</button></span></div>`).join(''):'<div class="empty">No tienes productos. Agrega un artículo libre abajo.</div>'}</div>
   ${est?calcHtml():''}
   <h4>Artículo libre</h4>${F.free.map((f,i)=>`<div class="row" style="cursor:default"><span>${esc(f.name)} ×${f.qty}</span><span><b>${m(f.qty*f.price)}</b> <button class="r" data-a="rmfree" data-i="${i}">✕</button></span></div>`).join('')}
   <div class="grid"><input id="fn" placeholder="Nombre"><input id="fp" type="number" inputmode="decimal" placeholder="Precio"></div><div class="grid"><input id="fq" type="number" value="1" min="1" placeholder="Cant."><button class="g" data-a="addfree">Agregar</button></div>
-  ${inp('Descuento','disc','number','0')}${csel('c','Cliente'+(est?'':' (obligatorio si queda saldo)'))}
+  ${inp('Descuento','disc','number','0')}${est?'':csel('c','Cliente (obligatorio si queda saldo)')}
   ${est?inp('Tiempo de entrega','deliv','text','Ej. 5 días hábiles')+inp('Forma de pago','payt','text',DEF_PAYT)+inp('Nota','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
   ${inp('Fecha','date','date')}
   <div class="row" style="cursor:default"><b>Total</b><b class="v" id="ctot">${m(cTot())}</b></div>
@@ -1061,6 +1061,7 @@ const A={
   saveest:()=>{
     const items=cItems();if(!items.length){toast('Agrega al menos un producto');return}
     const e={id:uid(),num:nextNum('est'),date:vd(F.date),items,disc:+F.disc||0,total:cTot(),cid:F.cid,note:F.note,deliv:(F.deliv||'').trim(),payt:(F.payt||'').trim()};
+    if(!F.cid&&((F.qname||'').trim()||(F.qnit||'').trim()))e.ov={cname:(F.qname||'').trim(),cnit:(F.qnit||'').trim()};
     S.est.push(e);save();closeM();render();F=docF('est',e.id);F.done='Cotización guardada';openM(doneM);
   },
   doneedit:()=>openM(docM),
@@ -1434,7 +1435,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.data
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cc==='on'&&F&&F.kind==='est'){const l=calcOf().lines[+el.dataset.i];if(l)l.on=el.checked;const ap=document.querySelector('[data-a=calcapply]');if(ap)ap.disabled=!calcOf().lines.some(x=>x.on)}});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.ee)return;const q=S.est.find(x=>x.id===ESEL);if(!q)return;const k=el.dataset.ee;
   if(k==='name'||k==='qty'||k==='price'){const it=q.items[+el.dataset.i];if(!it)return;it[k]=k==='name'?el.value:el.value===''?'':+el.value;const c=$('eit'+el.dataset.i);if(c)c.textContent=m((+it.qty||0)*(+it.price||0))}
-  else if(k==='disc')q.disc=+el.value||0;else q[k]=el.value;
+  else if(k==='disc')q.disc=+el.value||0;else if(k==='cname'||k==='cnit'){q.ov=q.ov||{};q.ov[k]=el.value}else q[k]=el.value;
   estTot(q);const t1=$('eptot'),t2=$('eptot2');if(t1)t1.textContent=m(q.total);if(t2)t2.textContent=m(q.total);
   clearTimeout(window._est);window._est=setTimeout(()=>{save()},500)});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.ee){clearTimeout(window._est);save();const q=S.est.find(x=>x.id===ESEL),b=q&&document.querySelector('.er[data-id="'+q.id+'"] b');if(b)b.textContent=m(q.total)}});

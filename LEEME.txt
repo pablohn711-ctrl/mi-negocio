@@ -146,3 +146,4 @@ v40: margen de la calculadora al 100% y oculto en un desplegable.
 v41: margen por defecto 150%, sin mostrar el numero hasta tocar Margen.
 v42: enviar cotizacion: PDF + abrir WhatsApp / Gmail con un clic.
 v43: cotizaciones: solo descargar PDF (se quitan WhatsApp y copiar texto).
+v44: nueva cotizacion: cliente al principio (buscar, crear, o escribir nombre y NIT).
