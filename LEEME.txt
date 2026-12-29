@@ -135,3 +135,4 @@ v29: menu de tarjeta con 'Editar las fechas' (cambiar o quitar fecha de entrega)
 v30: Pedidos: entregas cercanas (<7 dias) suben solas al inicio de la columna; Subir/Bajar en el menu de la tarjeta; arrastrar sobre otra tarjeta la coloca en ese lugar.
 v31: urgente = 3 dias o menos (rojo y arriba de la columna); amarillo de 4 a 6 dias.
 v32: amarillo de 4 a 7 dias.
+v33: Apariencia (automatico/claro/oscuro) en Mas; tablero de Pedidos con colores claros u oscuros segun el modo.
