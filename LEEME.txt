@@ -149,3 +149,4 @@ v43: cotizaciones: solo descargar PDF (se quitan WhatsApp y copiar texto).
 v44: nueva cotizacion: cliente al principio (buscar, crear, o escribir nombre y NIT).
 v45: descripcion de items de cotizacion en varias lineas (no se corta); boton Convertir en venta legible en modo oscuro.
 v46: panel de cotizacion: selector de cliente guardado y forma de pago predeterminada rellena.
+v47: cotizacion: Seleccionar cliente, editar cliente, + Nuevo; forma de pago en 3 columnas (% anticipado, % contraentrega, credito a).
