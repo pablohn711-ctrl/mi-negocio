@@ -635,6 +635,7 @@ function saleM(){
   ${inp('Descuento','disc','number','0')}${est?'':csel('c','Cliente (obligatorio si queda saldo)')}
   ${est?'<label>Forma de pago</label>'+pay3('data-b',F)+inp('Observaciones','note','text','Ej. válida 15 días'):F.editId?'<p class="k">Los pagos ya registrados no cambian aquí: se editan en la ficha de la venta (toca el pago).</p>':`<label>Pago</label><select data-b="pay"><option value="full" ${F.pay==='full'?'selected':''}>Pagado completo</option><option value="credit" ${F.pay==='credit'?'selected':''}>A crédito (fiado)</option><option value="part" ${F.pay==='part'?'selected':''}>Abono parcial</option></select>${F.pay==='part'?inp('Monto abonado','paid','number'):''}${F.pay!=='credit'?msel():''}`}
   ${inp('Fecha','date','date')}
+  ${est||F.editId||F.fromEst?'':`<button class="${F.toPed?'':'g'}" data-a="toped" style="width:100%;margin:6px 0">${F.toPed?'☑':'☐'} 📋 Añadir a la lista de tareas (Pedidos)</button>`}
   <div class="row" style="cursor:default"><b>Total</b><b class="v" id="ctot">${m(cTot())}</b></div>
   <div class="btns"><button data-a="${est?'saveest':'savesale'}">${est?'Guardar cotización':F.editId?'Guardar cambios':'Registrar venta'}</button><button class="g" data-a="close">Cancelar</button></div>`;
 }
@@ -921,10 +922,12 @@ function ovStore(){
   if(JSON.stringify(o)!==JSON.stringify(t.ov||{})){if(Object.keys(o).length)t.ov=o;else delete t.ov;save()}
 }
 function pdfBlob(){ovStore();const ov=ovFromF(),d=docOf(F.kind,F.id,ov);return{name:pdfName(d),blob:new Blob([pdfFor(F.kind,F.id,F.fmt,ov)],{type:'application/pdf'})}}
+function pedAddTx(t){const k=cl(t.cid),n=t.items[0].name+(t.items.length>1?' +'+(t.items.length-1):'');
+  (S.ped||(S.ped=[])).push({id:uid(),title:n,col:pedCols()[0].id,ord:colOrd(pedCols()[0].id),cid:t.cid||'',client:'',phone:(k&&k.phone)||'',due:'',resp:'',note:'',txid:t.id,created:Date.now()})}
 function doneM(){
   const d=docOf(F.kind,F.id,ovFromF());if(!d)return '<div class="btns"><button class="g" data-a="close">Cerrar</button></div>';
   return `<h3>✓ ${esc(F.done||'Listo')}</h3><p class="k">${esc(d.title)}${d.inv?' N.º '+d.num:''} · ${m(d.total)}${d.client?' · '+esc(d.client.name):''}</p>
-  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${F.kind==='est'?`<button class="g" data-a="estwa" data-id="${F.id}">💬 WhatsApp</button>`:''}${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
+  <div class="btns"><button data-a="pdfdl">Descargar PDF</button>${F.kind==='sale'&&!(S.ped||[]).some(x=>x.txid===F.id)?`<button class="g" data-a="pedaddtx" data-id="${F.id}">📋 Añadir a Pedidos</button>`:''}${navigator.share?'<button class="g" data-a="pdfsh">Compartir</button>':''}</div>
   <div class="btns"><button class="g" data-a="doneedit">Cambiar datos del PDF</button><button class="g" data-a="close">Listo</button></div>`;
 }
 function docM(){
@@ -1077,6 +1080,7 @@ const A={
     if(F.fe)t.fe=F.fe;
     {const pc=(S.ped||[]).find(x=>(PLINK&&x.id===PLINK)||(F.fromEst&&x.estid===F.fromEst));if(pc)pc.txid=t.id;PLINK=null}
     S.tx.push(t);if(F.fromEst)S.est=S.est.filter(e=>e.id!==F.fromEst);
+    if(F.toPed&&!F.fromEst&&!PLINK)pedAddTx(t);
     save();closeM();render();F=docF('sale',t.id);F.done='Venta registrada';openM(doneM);
   },
   saveest:()=>{
@@ -1420,6 +1424,8 @@ Object.assign(A,{
   peddel:()=>{const id=F.id;ask('¿Borrar esta tarjeta?',()=>{S.ped=S.ped.filter(x=>x.id!==id);save();render(true);toast('Tarjeta borrada')})},
   pedsale:()=>{const id=F.txid;A.pedsave();if(S.tx.some(x=>x.id===id))openM(()=>txM(id))},
   pedmksale:()=>{const t=(F.title||'').trim();if(!t){toast('Escribe el título');return}const id=F.id,cid=F.cid||'';A.pedsave();PLINK=id;newCart('sale',cid);openM(saleM)},
+  toped:()=>{F.toPed=!F.toPed;drawM()},
+  pedaddtx:d=>{const t=S.tx.find(x=>x.id===d.id);if(!t)return;pedAddTx(t);save();render(true);toast('Añadida a Pedidos en '+pedCols()[0].name);drawM()},
   pedfromtx:d=>{const t=S.tx.find(x=>x.id===d.id);if(!t)return;const k=cl(t.cid),n=t.items[0].name+(t.items.length>1?' +'+(t.items.length-1):'');
     (S.ped||(S.ped=[])).push({id:uid(),title:n,col:pedCols()[0].id,ord:colOrd(pedCols()[0].id),cid:t.cid||'',client:'',phone:(k&&k.phone)||'',due:'',resp:'',note:'',txid:t.id,created:Date.now()});
     save();closeM();tab='ped';render(true);toast('Pedido creado en '+pedCols()[0].name)},

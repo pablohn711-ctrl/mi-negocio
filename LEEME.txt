@@ -156,3 +156,4 @@ v50: Nota -> Observaciones en cotizaciones.
 v51: en PC, Nueva cotizacion se hace en el panel (sin ventana): cliente, items, catalogo, calculadora de costos.
 v52: tiempo de entrega solo numero; en la cotizacion sale 'N dias'.
 v53: calculadora de costos plegable (barra con el nombre).
+v54: al hacer una venta se puede marcar 'Añadir a la lista de tareas' o añadirla despues desde la pantalla final.
